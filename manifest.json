@@ -21,6 +21,7 @@
         "src/storage/shared-storage.js",
         "src/core/animation-registry.js",
         "src/core/dragon-renderer.js",
+        "src/core/sprite-dragon-renderer.js",
         "src/core/animation-controller.js",
         "src/core/movement-engine.js",
         "src/core/interaction-controller.js",
@@ -34,6 +35,7 @@
     {
       "resources": [
         "src/assets/dragon.svg",
+        "src/assets/sprites/*.png",
         "src/styles/dragon.css"
       ],
       "matches": [

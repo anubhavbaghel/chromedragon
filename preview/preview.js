@@ -5,6 +5,7 @@
     SharedStorage,
     AnimationRegistry,
     DragonRenderer,
+    SpriteDragonRenderer,
     AnimationController,
     MovementEngine,
     InteractionController,
@@ -13,23 +14,60 @@
 
   async function bootPreview() {
     const storage = new SharedStorage();
-    const renderer = new DragonRenderer({
-      svgUrl: '../src/assets/dragon.svg',
-      cssUrl: '../src/styles/dragon.css',
-      scale: 1.2
-    });
+    let mode = 'sprite';
+    let currentScale = 1.2;
 
+    function createRenderer() {
+      if (mode === 'sprite') {
+        return new SpriteDragonRenderer({
+          spriteUrl: '../src/assets/sprites/tairn_idle.png',
+          cssUrl: '../src/styles/dragon.css',
+          scale: currentScale
+        });
+      }
+      return new DragonRenderer({
+        svgUrl: '../src/assets/dragon.svg',
+        cssUrl: '../src/styles/dragon.css',
+        scale: currentScale
+      });
+    }
+
+    let renderer = createRenderer();
     await renderer.mount();
 
     const registry = new AnimationRegistry();
-    const controller = new AnimationController(renderer, registry);
-    const movement = new MovementEngine(renderer, controller);
-    const interaction = new InteractionController(renderer, controller);
-    const scheduler = new BehaviourScheduler(controller);
+    let controller = new AnimationController(renderer, registry);
+    let movement = new MovementEngine(renderer, controller);
+    let interaction = new InteractionController(renderer, controller);
+    let scheduler = new BehaviourScheduler(controller);
 
     movement.start();
     interaction.attach();
     scheduler.startIdle();
+
+    const rendererBtn = document.getElementById('btn-renderer-toggle');
+    rendererBtn.addEventListener('click', async () => {
+      scheduler.destroy();
+      interaction.destroy();
+      movement.destroy();
+      controller.destroy();
+      renderer.destroy();
+
+      mode = mode === 'sprite' ? 'svg' : 'sprite';
+      rendererBtn.textContent = mode === 'sprite' ? 'Renderer: PNG Sprite' : 'Renderer: SVG';
+
+      renderer = createRenderer();
+      await renderer.mount();
+      controller = new AnimationController(renderer, registry);
+      movement = new MovementEngine(renderer, controller);
+      interaction = new InteractionController(renderer, controller);
+      scheduler = new BehaviourScheduler(controller);
+      movement.start();
+      interaction.attach();
+      scheduler.startIdle();
+      refreshParts();
+      refreshStatus();
+    });
 
     const animListEl = document.getElementById('animation-list');
     const partSelectEl = document.getElementById('part-select');
@@ -82,15 +120,18 @@
       animListEl.appendChild(btn);
     });
 
-    // Populate articulated part inspector
-    const partIds = renderer.getPartIds();
-    partCountEl.textContent = String(partIds.length);
-    partIds.forEach((id) => {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = `#${id}`;
-      partSelectEl.appendChild(opt);
-    });
+    function refreshParts() {
+      const partIds = renderer.getPartIds();
+      partCountEl.textContent = String(partIds.length);
+      partSelectEl.innerHTML = '';
+      partIds.forEach((id) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `#${id}`;
+        partSelectEl.appendChild(opt);
+      });
+    }
+    refreshParts();
 
     let lastHighlighted = null;
     partSelectEl.addEventListener('change', () => {
@@ -126,6 +167,7 @@
 
     scaleSlider.addEventListener('input', async () => {
       const val = parseFloat(scaleSlider.value);
+      currentScale = val;
       scaleValue.textContent = `${val.toFixed(1)}x`;
       renderer.setScale(val);
       await storage.set('dragonScale', val);
