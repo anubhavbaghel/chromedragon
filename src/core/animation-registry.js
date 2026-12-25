@@ -99,6 +99,16 @@
         durationMs: 850,
         loop: true
       });
+
+      this.registerAnimation({
+        id: 'head-observe',
+        label: 'Head Observe',
+        channel: 'head',
+        cssClass: 'dc-anim-head-observe',
+        targets: ['dragon-head'],
+        durationMs: 2400,
+        loop: false
+      });
     }
   }
 

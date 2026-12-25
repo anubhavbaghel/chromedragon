@@ -13,13 +13,15 @@
       this.animationController = animationController;
       this._blinkTimerId = null;
       this._doubleBlinkTimerId = null;
+      this._observeTimerId = null;
       this._running = false;
       this._onVisibilityChange = () => {
         if (!this._running) return;
         if (document.hidden) {
-          this._clearBlinkTimers();
+          this._clearTimers();
         } else {
           this._scheduleNextBlink();
+          this._scheduleNextObserve();
         }
       };
       document.addEventListener('visibilitychange', this._onVisibilityChange);
@@ -31,16 +33,42 @@
       this.animationController.play('tail-sway');
       this.animationController.play('wing-idle');
       this._scheduleNextBlink();
+      this._scheduleNextObserve();
     }
 
     stop() {
       this._running = false;
-      this._clearBlinkTimers();
+      this._clearTimers();
       this.animationController.stopAll();
     }
 
+    _scheduleNextObserve() {
+      if (this._observeTimerId) {
+        root.clearTimeout(this._observeTimerId);
+        this._observeTimerId = null;
+      }
+      if (!this._running || document.hidden) return;
+
+      // Natural periodic head observation: 7s to 13s
+      const delayMs = 7000 + Math.floor(Math.random() * 6000);
+      this._observeTimerId = root.setTimeout(() => {
+        if (!this._running || document.hidden) return;
+        if (!this.animationController.isReducedMotion()) {
+          this.animationController.play('head-observe');
+        }
+        this._scheduleNextObserve();
+      }, delayMs);
+    }
+
     _scheduleNextBlink() {
-      this._clearBlinkTimers();
+      if (this._blinkTimerId) {
+        root.clearTimeout(this._blinkTimerId);
+        this._blinkTimerId = null;
+      }
+      if (this._doubleBlinkTimerId) {
+        root.clearTimeout(this._doubleBlinkTimerId);
+        this._doubleBlinkTimerId = null;
+      }
       if (!this._running || document.hidden) return;
 
       // Natural randomized blink interval: 2.8s to 6.2s
@@ -63,7 +91,7 @@
       }, delayMs);
     }
 
-    _clearBlinkTimers() {
+    _clearTimers() {
       if (this._blinkTimerId) {
         root.clearTimeout(this._blinkTimerId);
         this._blinkTimerId = null;
@@ -71,6 +99,10 @@
       if (this._doubleBlinkTimerId) {
         root.clearTimeout(this._doubleBlinkTimerId);
         this._doubleBlinkTimerId = null;
+      }
+      if (this._observeTimerId) {
+        root.clearTimeout(this._observeTimerId);
+        this._observeTimerId = null;
       }
     }
 

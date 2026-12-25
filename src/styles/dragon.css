@@ -43,65 +43,65 @@
    ========================================================= */
 
 #dragon-shadow {
-  transform-origin: 158px 216px;
+  transform-origin: 164px 224px;
 }
 
 #dragon-torso {
-  transform-origin: 162px 158px;
+  transform-origin: 164px 164px;
 }
 
 #dragon-neck-head {
-  transform-origin: 188px 132px;
+  transform-origin: 196px 142px;
 }
 
 #dragon-head {
-  transform-origin: 208px 90px;
+  transform-origin: 222px 92px;
 }
 
 #dragon-jaw-lower {
-  transform-origin: 212px 96px;
+  transform-origin: 226px 102px;
 }
 
 #dragon-eyelid-right {
-  transform-origin: 222.5px 80.5px;
+  transform-origin: 236px 83.5px;
   transform: scaleY(0);
   opacity: 0;
 }
 
 #dragon-tail-base {
-  transform-origin: 124px 150px;
+  transform-origin: 126px 158px;
 }
 
 #dragon-tail-mid {
-  transform-origin: 74px 164px;
+  transform-origin: 83px 173px;
 }
 
 #dragon-tail-tip {
-  transform-origin: 37px 124px;
+  transform-origin: 43px 163px;
 }
 
 #dragon-wing-front {
-  transform-origin: 170px 124px;
+  transform-origin: 174px 134px;
 }
 
 #dragon-wing-back {
-  transform-origin: 158px 118px;
+  transform-origin: 176px 126px;
 }
 
 #dragon-leg-front-right {
-  transform-origin: 194px 150px;
+  transform-origin: 192px 154px;
 }
 
 #dragon-leg-back-right {
-  transform-origin: 142px 155px;
+  transform-origin: 140px 160px;
 }
 
 #dragon-leg-front-left {
-  transform-origin: 188px 150px;
+  transform-origin: 202px 158px;
 }
 
 #dragon-leg-back-left {
-  transform-origin: 140px 155px;
+  transform-origin: 152px 164px;
 }
 
 /* =========================================================
@@ -266,6 +266,23 @@
   }
   50% {
     transform: rotate(-18deg) scaleY(0.88);
+  }
+}
+
+/* 5. Head Observation (Alert Tilt & Glance) */
+.dc-anim-head-observe #dragon-head {
+  animation: dc-head-observe 2.4s ease-in-out 1 forwards;
+}
+
+@keyframes dc-head-observe {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  28% {
+    transform: rotate(-5deg) translateY(-1px);
+  }
+  65% {
+    transform: rotate(3.5deg) translateY(0.5px);
   }
 }
 
