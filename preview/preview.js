@@ -5,6 +5,7 @@
     SharedStorage,
     AnimationRegistry,
     DragonRenderer,
+    PixelDragonRenderer,
     AnimationController,
     MovementEngine,
     InteractionController,
@@ -13,23 +14,72 @@
 
   async function bootPreview() {
     const storage = new SharedStorage();
-    const renderer = new DragonRenderer({
-      svgUrl: '../src/assets/dragon.svg',
-      cssUrl: '../src/styles/dragon.css',
-      scale: 1.2
-    });
+    let mode = 'pixel';
+    let paletteName = 'amber';
+    let currentScale = 1.2;
 
+    function createRenderer() {
+      if (mode === 'pixel') {
+        return new PixelDragonRenderer({
+          cssUrl: '../src/styles/dragon.css',
+          scale: currentScale,
+          paletteName
+        });
+      }
+      return new DragonRenderer({
+        svgUrl: '../src/assets/dragon.svg',
+        cssUrl: '../src/styles/dragon.css',
+        scale: currentScale
+      });
+    }
+
+    let renderer = createRenderer();
     await renderer.mount();
 
     const registry = new AnimationRegistry();
-    const controller = new AnimationController(renderer, registry);
-    const movement = new MovementEngine(renderer, controller);
-    const interaction = new InteractionController(renderer, controller);
-    const scheduler = new BehaviourScheduler(controller);
+    let controller = new AnimationController(renderer, registry);
+    let movement = new MovementEngine(renderer, controller);
+    let interaction = new InteractionController(renderer, controller);
+    let scheduler = new BehaviourScheduler(controller);
 
     movement.start();
     interaction.attach();
     scheduler.startIdle();
+
+    const rendererBtn = document.getElementById('btn-renderer-toggle');
+    const eyeBtn = document.getElementById('btn-eye-toggle');
+
+    rendererBtn.addEventListener('click', async () => {
+      scheduler.destroy();
+      interaction.destroy();
+      movement.destroy();
+      controller.destroy();
+      renderer.destroy();
+
+      mode = mode === 'pixel' ? 'svg' : 'pixel';
+      rendererBtn.textContent = mode === 'pixel' ? 'Renderer: Pixel Tairn' : 'Renderer: SVG Dragon';
+      eyeBtn.disabled = mode !== 'pixel';
+
+      renderer = createRenderer();
+      await renderer.mount();
+      controller = new AnimationController(renderer, registry);
+      movement = new MovementEngine(renderer, controller);
+      interaction = new InteractionController(renderer, controller);
+      scheduler = new BehaviourScheduler(controller);
+      movement.start();
+      interaction.attach();
+      scheduler.startIdle();
+      refreshParts();
+      refreshStatus();
+    });
+
+    eyeBtn.addEventListener('click', () => {
+      paletteName = paletteName === 'amber' ? 'emerald' : 'amber';
+      eyeBtn.textContent = paletteName === 'amber' ? 'Eyes: Amber Gold' : 'Eyes: Emerald';
+      if (typeof renderer.setPalette === 'function') {
+        renderer.setPalette(paletteName);
+      }
+    });
 
     const animListEl = document.getElementById('animation-list');
     const partSelectEl = document.getElementById('part-select');
@@ -82,15 +132,18 @@
       animListEl.appendChild(btn);
     });
 
-    // Populate articulated part inspector
-    const partIds = renderer.getPartIds();
-    partCountEl.textContent = String(partIds.length);
-    partIds.forEach((id) => {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = `#${id}`;
-      partSelectEl.appendChild(opt);
-    });
+    function refreshParts() {
+      const partIds = renderer.getPartIds();
+      partCountEl.textContent = String(partIds.length);
+      partSelectEl.innerHTML = '';
+      partIds.forEach((id) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `#${id}`;
+        partSelectEl.appendChild(opt);
+      });
+    }
+    refreshParts();
 
     let lastHighlighted = null;
     partSelectEl.addEventListener('change', () => {
@@ -126,6 +179,7 @@
 
     scaleSlider.addEventListener('input', async () => {
       const val = parseFloat(scaleSlider.value);
+      currentScale = val;
       scaleValue.textContent = `${val.toFixed(1)}x`;
       renderer.setScale(val);
       await storage.set('dragonScale', val);

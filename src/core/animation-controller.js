@@ -112,6 +112,14 @@
         this.renderer.stageEl.classList.remove(current.cssClass);
       }
 
+      if (typeof this.renderer.renderFrame === 'function') {
+        if (channel === 'eyes') this.renderer.renderFrame({ isBlinking: false });
+        if (channel === 'wings') this.renderer.renderFrame({ wingFlapUp: false, wingY: 0 });
+        if (channel === 'tail') this.renderer.renderFrame({ tailY: 0 });
+        if (channel === 'breathing') this.renderer.renderFrame({ breatheY: 0 });
+        if (channel === 'head') this.renderer.renderFrame({ headX: 0, headY: 0 });
+      }
+
       this._activeByChannel.delete(channel);
       return true;
     }

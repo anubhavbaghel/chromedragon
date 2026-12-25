@@ -19,8 +19,10 @@
       ],
       "js": [
         "src/storage/shared-storage.js",
+        "src/assets/tairn-pixel-art.js",
         "src/core/animation-registry.js",
         "src/core/dragon-renderer.js",
+        "src/core/pixel-dragon-renderer.js",
         "src/core/animation-controller.js",
         "src/core/movement-engine.js",
         "src/core/interaction-controller.js",

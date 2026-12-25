@@ -57,7 +57,14 @@
         cssClass: 'dc-anim-breathe',
         targets: ['dragon-torso', 'dragon-neck-head', 'dragon-shadow'],
         durationMs: 3600,
-        loop: true
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.renderFrame === 'function') {
+            renderer.renderFrame({
+              breatheY: Math.sin((now / 3600) * Math.PI * 2) > 0.35 ? -1 : 0
+            });
+          }
+        }
       });
 
       this.registerAnimation({
@@ -67,7 +74,12 @@
         cssClass: 'dc-anim-blink',
         targets: ['dragon-eyelid-right'],
         durationMs: 240,
-        loop: false
+        loop: false,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.renderFrame === 'function') {
+            renderer.renderFrame({ isBlinking: true });
+          }
+        }
       });
 
       this.registerAnimation({
@@ -77,7 +89,15 @@
         cssClass: 'dc-anim-tail-sway',
         targets: ['dragon-tail-base', 'dragon-tail-mid', 'dragon-tail-tip'],
         durationMs: 4400,
-        loop: true
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.renderFrame === 'function') {
+            const s = Math.sin((now / 4400) * Math.PI * 2);
+            renderer.renderFrame({
+              tailY: s > 0.4 ? -1 : s < -0.4 ? 1 : 0
+            });
+          }
+        }
       });
 
       this.registerAnimation({
@@ -87,7 +107,15 @@
         cssClass: 'dc-anim-wing-idle',
         targets: ['dragon-wing-front', 'dragon-wing-back'],
         durationMs: 3600,
-        loop: true
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.renderFrame === 'function') {
+            renderer.renderFrame({
+              wingFlapUp: false,
+              wingY: Math.sin((now / 3600) * Math.PI * 2) > 0.5 ? -1 : 0
+            });
+          }
+        }
       });
 
       this.registerAnimation({
@@ -97,7 +125,33 @@
         cssClass: 'dc-anim-wing-flap',
         targets: ['dragon-wing-front', 'dragon-wing-back'],
         durationMs: 850,
-        loop: true
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.renderFrame === 'function') {
+            renderer.renderFrame({
+              wingFlapUp: Math.sin((now / 850) * Math.PI * 2) > 0
+            });
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'head-observe',
+        label: 'Head Observe',
+        channel: 'head',
+        cssClass: null,
+        targets: ['dragon-head'],
+        durationMs: 2200,
+        loop: false,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.renderFrame === 'function') {
+            const phase = Math.sin((now / 1100) * Math.PI);
+            renderer.renderFrame({
+              headX: phase > 0.35 ? 1 : 0,
+              headY: phase < -0.35 ? -1 : 0
+            });
+          }
+        }
       });
     }
   }

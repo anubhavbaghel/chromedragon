@@ -12,9 +12,11 @@
     try {
       const storage = new ns.SharedStorage();
       const savedScale = await storage.get('dragonScale', 1);
+      const savedPalette = await storage.get('tairnPalette', 'amber');
 
-      const renderer = new ns.DragonRenderer({
-        scale: savedScale
+      const renderer = new ns.PixelDragonRenderer({
+        scale: savedScale,
+        paletteName: savedPalette
       });
 
       const mounted = await renderer.mount();

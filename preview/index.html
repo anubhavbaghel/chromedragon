@@ -9,10 +9,12 @@
 <body class="theme-dark">
   <header class="topbar">
     <div>
-      <h1>Dragon Companion — Batch 1 Rig &amp; Animation Preview</h1>
-      <p class="subtitle">Shadow DOM isolated SVG rig • CSS articulated transforms • rAF controller</p>
+      <h1>Dragon Companion — Pixel Tairn Experiment (<code>exp/pixel-tairn</code>)</h1>
+      <p class="subtitle">64×52 Pixel-Art Tairn (Morningstartail) • Shadow DOM isolated • rAF + SVG comparison</p>
     </div>
     <div class="topbar-actions">
+      <button id="btn-renderer-toggle" type="button">Renderer: Pixel Tairn</button>
+      <button id="btn-eye-toggle" type="button">Eyes: Amber Gold</button>
       <button id="btn-theme" type="button">Toggle Light/Dark Page</button>
       <button id="btn-page-click-test" type="button">Page Click Test (0)</button>
     </div>
@@ -77,8 +79,10 @@
   </main>
 
   <script src="../src/storage/shared-storage.js"></script>
+  <script src="../src/assets/tairn-pixel-art.js"></script>
   <script src="../src/core/animation-registry.js"></script>
   <script src="../src/core/dragon-renderer.js"></script>
+  <script src="../src/core/pixel-dragon-renderer.js"></script>
   <script src="../src/core/animation-controller.js"></script>
   <script src="../src/core/movement-engine.js"></script>
   <script src="../src/core/interaction-controller.js"></script>
