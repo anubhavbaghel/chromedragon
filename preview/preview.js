@@ -20,7 +20,7 @@
     function createRenderer() {
       if (mode === 'sprite') {
         return new SpriteDragonRenderer({
-          spriteUrl: '../src/assets/sprites/tairn_idle.png',
+          basePath: '../',
           cssUrl: '../src/styles/dragon.css',
           scale: currentScale
         });
@@ -38,13 +38,14 @@
     const registry = new AnimationRegistry();
     let controller = new AnimationController(renderer, registry);
     let movement = new MovementEngine(renderer, controller);
-    let interaction = new InteractionController(renderer, controller);
-    let scheduler = new BehaviourScheduler(controller);
+    let scheduler = new BehaviourScheduler(controller, movement);
+    let interaction = new InteractionController(renderer, controller, movement, scheduler);
 
     movement.start();
     interaction.attach();
-    scheduler.startIdle();
+    scheduler.startIdle(true);
 
+    const autonomousChk = document.getElementById('chk-autonomous');
     const rendererBtn = document.getElementById('btn-renderer-toggle');
     rendererBtn.addEventListener('click', async () => {
       scheduler.destroy();
@@ -60,11 +61,11 @@
       await renderer.mount();
       controller = new AnimationController(renderer, registry);
       movement = new MovementEngine(renderer, controller);
-      interaction = new InteractionController(renderer, controller);
-      scheduler = new BehaviourScheduler(controller);
+      scheduler = new BehaviourScheduler(controller, movement);
+      interaction = new InteractionController(renderer, controller, movement, scheduler);
       movement.start();
       interaction.attach();
-      scheduler.startIdle();
+      scheduler.startIdle(autonomousChk.checked);
       refreshParts();
       refreshStatus();
     });
@@ -93,9 +94,9 @@
     function refreshStatus() {
       const active = controller.getActiveAnimations();
       statusLogEl.textContent =
+        `State: ${scheduler.state} | Mode: ${movement.mode} | Facing: ${renderer.facing || 'right'}\n` +
         `Active: ${active.length ? active.join(', ') : '(none)'}\n` +
-        `Reduced Motion: ${controller.isReducedMotion()}\n` +
-        `Scale: ${renderer.scale}x`;
+        `Reduced Motion: ${controller.isReducedMotion()} | Scale: ${renderer.scale}x`;
 
       animListEl.querySelectorAll('button[data-anim-id]').forEach((btn) => {
         btn.classList.toggle('active', active.includes(btn.dataset.animId));
@@ -145,8 +146,39 @@
       }
     });
 
+    document.getElementById('btn-state-idle').addEventListener('click', () => {
+      scheduler.setState('idle');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-walk').addEventListener('click', () => {
+      scheduler.setState('walk');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-fly').addEventListener('click', () => {
+      scheduler.setState('fly');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-sleep').addEventListener('click', () => {
+      scheduler.setState('sleep');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-roar').addEventListener('click', () => {
+      scheduler.setState('roar');
+      refreshStatus();
+    });
+    document.getElementById('btn-flip').addEventListener('click', () => {
+      if (typeof renderer.setFacing === 'function') {
+        renderer.setFacing(renderer.facing === 'left' ? 'right' : 'left');
+      }
+      refreshStatus();
+    });
+    autonomousChk.addEventListener('change', () => {
+      scheduler.startIdle(autonomousChk.checked);
+      refreshStatus();
+    });
+
     document.getElementById('btn-idle').addEventListener('click', () => {
-      scheduler.startIdle();
+      scheduler.startIdle(autonomousChk.checked);
       refreshStatus();
     });
 

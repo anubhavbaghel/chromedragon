@@ -22,6 +22,22 @@
   <main class="layout">
     <section class="controls-panel" aria-label="Animation Controls">
       <div class="panel-group">
+        <h2>Behaviours (Batch 2)</h2>
+        <div class="btn-row" style="margin-bottom: 8px;">
+          <button id="btn-state-idle" type="button" class="primary">Idle</button>
+          <button id="btn-state-walk" type="button">Walk</button>
+          <button id="btn-state-fly" type="button">Fly</button>
+          <button id="btn-state-sleep" type="button">Sleep</button>
+          <button id="btn-state-roar" type="button">Fire Roar</button>
+          <button id="btn-flip" type="button">Flip Facing</button>
+        </div>
+        <label class="checkbox-row">
+          <input id="chk-autonomous" type="checkbox" checked />
+          <span>Autonomous behaviour transitions</span>
+        </label>
+      </div>
+
+      <div class="panel-group">
         <h2>Playback</h2>
         <div class="btn-row">
           <button id="btn-idle" type="button" class="primary">Start Idle</button>

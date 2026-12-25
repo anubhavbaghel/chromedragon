@@ -3,19 +3,39 @@
 
   const ns = (root.DragonCompanion = root.DragonCompanion || {});
 
+  const DEFAULT_POSES = {
+    idle: 'src/assets/sprites/tairn_idle.png',
+    walk: 'src/assets/sprites/tairn_walk.png',
+    fly_up: 'src/assets/sprites/tairn_fly_up.png',
+    fly_down: 'src/assets/sprites/tairn_fly_down.png',
+    sleep: 'src/assets/sprites/tairn_sleep.png',
+    roar: 'src/assets/sprites/tairn_roar.png'
+  };
+
   /**
    * SpriteDragonRenderer mounts an isolated Shadow DOM overlay rendering
-   * Tairn's transparent PNG sprite(s) with crisp pixel scaling and an
-   * articulated eyelid overlay for blinking.
+   * Tairn's multi-pose transparent PNG sprites with crisp pixel scaling,
+   * directional facing, viewport positioning, and eyelid blink overlay.
    */
   class SpriteDragonRenderer {
     constructor(options = {}) {
       this.hostId = options.hostId || 'dragon-companion-host';
       this.mountParent = options.mountParent || document.documentElement;
-      this.spriteUrl = options.spriteUrl || this._resolveAssetUrl('src/assets/sprites/tairn_idle.png');
       this.cssUrl = options.cssUrl || this._resolveAssetUrl('src/styles/dragon.css');
-      this.baseWidth = options.baseWidth || 240;
+      this.basePath = options.basePath || '';
+      this.baseWidth = options.baseWidth || 220;
       this.scale = options.scale || 1;
+
+      this.poses = {};
+      const customPoses = options.poses || DEFAULT_POSES;
+      for (const [key, rel] of Object.entries(customPoses)) {
+        this.poses[key] = this.basePath ? this.basePath + rel : this._resolveAssetUrl(rel);
+      }
+
+      this.currentPose = 'idle';
+      this.facing = 'right';
+      this.x = null;
+      this.y = null;
 
       this.hostEl = null;
       this.shadowRoot = null;
@@ -24,7 +44,7 @@
       this.rigEl = null;
       this.imgEl = null;
       this.eyelidEl = null;
-      this.svgEl = null; // Alias for InteractionController hit-target compatibility
+      this.svgEl = null; // Hit-target alias for InteractionController
       this._resizeHandler = null;
     }
 
@@ -42,6 +62,7 @@
       }
 
       const cssText = await this._fetchText(this.cssUrl);
+      this._preloadPoses();
 
       this.hostEl = document.createElement('div');
       this.hostEl.id = this.hostId;
@@ -62,11 +83,12 @@
       this.rigEl = document.createElement('div');
       this.rigEl.id = 'dragon-sprite-rig';
       this.rigEl.className = 'dc-sprite-rig';
+      this.rigEl.setAttribute('data-pose', 'idle');
 
       this.imgEl = document.createElement('img');
       this.imgEl.id = 'dragon-sprite-img';
       this.imgEl.className = 'dc-sprite-img';
-      this.imgEl.src = this.spriteUrl;
+      this.imgEl.src = this.poses.idle;
       this.imgEl.alt = 'Tairn dragon companion';
       this.imgEl.draggable = false;
 
@@ -86,10 +108,18 @@
       this.mountParent.appendChild(this.hostEl);
 
       this.updateResponsiveSize();
+      this.resetCornerPosition();
 
       this._resizeHandler = () => this.updateResponsiveSize();
       root.addEventListener('resize', this._resizeHandler, { passive: true });
       return true;
+    }
+
+    _preloadPoses() {
+      for (const url of Object.values(this.poses)) {
+        const pre = new Image();
+        pre.src = url;
+      }
     }
 
     async _fetchText(url) {
@@ -100,10 +130,51 @@
       return res.text();
     }
 
-    setSprite(url) {
-      if (this.imgEl) {
+    setPose(poseName) {
+      const url = this.poses[poseName];
+      if (!url || !this.imgEl || !this.rigEl) return;
+      if (this.currentPose !== poseName) {
+        this.currentPose = poseName;
         this.imgEl.src = url;
+        this.rigEl.setAttribute('data-pose', poseName);
       }
+    }
+
+    setFacing(direction) {
+      const dir = direction === 'left' ? 'left' : 'right';
+      if (this.facing !== dir && this.rigEl) {
+        this.facing = dir;
+        this.rigEl.classList.toggle('dc-facing-left', dir === 'left');
+      }
+    }
+
+    getStageDimensions() {
+      if (!this.stageEl) {
+        return { width: this.baseWidth * this.scale, height: 160 * this.scale };
+      }
+      const rect = this.stageEl.getBoundingClientRect();
+      return {
+        width: rect.width || this.baseWidth * this.scale,
+        height: rect.height || 160 * this.scale
+      };
+    }
+
+    setPosition(x, y) {
+      if (!this.stageEl) return;
+      this.x = x;
+      this.y = y;
+      this.stageEl.style.left = '0px';
+      this.stageEl.style.top = '0px';
+      this.stageEl.style.right = 'auto';
+      this.stageEl.style.bottom = 'auto';
+      this.stageEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    }
+
+    resetCornerPosition() {
+      const vw = root.innerWidth || 1280;
+      const vh = root.innerHeight || 720;
+      const dims = this.getStageDimensions();
+      this.setPosition(Math.max(16, vw - dims.width - 24), Math.max(16, vh - dims.height - 16));
     }
 
     getPartIds() {

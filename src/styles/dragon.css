@@ -50,6 +50,19 @@
   -webkit-user-select: none;
   transform-origin: bottom center;
   will-change: transform;
+  cursor: grab;
+}
+
+.dc-sprite-rig:active {
+  cursor: grabbing;
+}
+
+.dc-sprite-rig.dc-facing-left {
+  transform: scaleX(-1);
+}
+
+.dc-sprite-rig:not([data-pose="idle"]) .dc-sprite-eyelid {
+  display: none;
 }
 
 .dc-sprite-img {
@@ -76,7 +89,7 @@
   pointer-events: none;
 }
 
-.dc-anim-breathe .dc-sprite-rig {
+.dc-anim-breathe .dc-sprite-img {
   animation: dc-sprite-breathe 3.6s ease-in-out infinite;
 }
 
@@ -84,12 +97,24 @@
   animation: dc-eyelid-blink 220ms cubic-bezier(0.4, 0, 0.2, 1) 1 forwards;
 }
 
-.dc-anim-wing-flap .dc-sprite-rig {
+.dc-anim-wing-flap .dc-sprite-img {
   animation: dc-sprite-flap 0.85s ease-in-out infinite;
 }
 
-.dc-anim-head-observe .dc-sprite-rig {
+.dc-anim-head-observe .dc-sprite-img {
   animation: dc-sprite-observe 2.4s ease-in-out 1 forwards;
+}
+
+.dc-anim-walk .dc-sprite-img {
+  animation: dc-sprite-walk-bob 0.42s ease-in-out infinite;
+}
+
+.dc-anim-sleep .dc-sprite-img {
+  animation: dc-sprite-sleep 5s ease-in-out infinite;
+}
+
+.dc-anim-roar .dc-sprite-img {
+  animation: dc-sprite-roar 1.6s ease-out 1 forwards;
 }
 
 @keyframes dc-sprite-breathe {
@@ -103,10 +128,10 @@
 
 @keyframes dc-sprite-flap {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px) rotate(-1.5deg);
+    transform: translateY(-6px);
   }
 }
 
@@ -119,6 +144,39 @@
   }
   70% {
     transform: rotate(1.2deg);
+  }
+}
+
+@keyframes dc-sprite-walk-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes dc-sprite-sleep {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.015);
+  }
+}
+
+@keyframes dc-sprite-roar {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  15% {
+    transform: scale(1.04) translateY(-3px);
+  }
+  85% {
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    transform: scale(1) translateY(0px);
   }
 }
 

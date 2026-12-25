@@ -25,12 +25,17 @@
       const registry = new ns.AnimationRegistry();
       const animationController = new ns.AnimationController(renderer, registry);
       const movementEngine = new ns.MovementEngine(renderer, animationController);
-      const interactionController = new ns.InteractionController(renderer, animationController);
-      const behaviourScheduler = new ns.BehaviourScheduler(animationController);
+      const behaviourScheduler = new ns.BehaviourScheduler(animationController, movementEngine);
+      const interactionController = new ns.InteractionController(
+        renderer,
+        animationController,
+        movementEngine,
+        behaviourScheduler
+      );
 
       movementEngine.start();
       interactionController.attach();
-      behaviourScheduler.startIdle();
+      behaviourScheduler.startIdle(true);
 
       ns.instance = {
         storage,

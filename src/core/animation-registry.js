@@ -109,6 +109,66 @@
         durationMs: 2400,
         loop: false
       });
+
+      this.registerAnimation({
+        id: 'walk-cycle',
+        label: 'Walk Cycle',
+        channel: 'locomotion',
+        cssClass: 'dc-anim-walk',
+        targets: ['dragon-sprite-rig'],
+        durationMs: 420,
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose(Math.floor(now / 260) % 2 === 0 ? 'walk' : 'idle');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'fly-cycle',
+        label: 'Fly Cycle',
+        channel: 'locomotion',
+        cssClass: 'dc-anim-wing-flap',
+        targets: ['dragon-sprite-rig'],
+        durationMs: 560,
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose(Math.floor(now / 240) % 2 === 0 ? 'fly_up' : 'fly_down');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'sleep-rest',
+        label: 'Sleep',
+        channel: 'locomotion',
+        cssClass: 'dc-anim-sleep',
+        targets: ['dragon-sprite-rig'],
+        durationMs: 5000,
+        loop: true,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('sleep');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'fire-roar',
+        label: 'Fire Roar',
+        channel: 'action',
+        cssClass: 'dc-anim-roar',
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1600,
+        loop: false,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('roar');
+          }
+        }
+      });
     }
   }
 

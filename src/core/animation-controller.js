@@ -113,6 +113,16 @@
       }
 
       this._activeByChannel.delete(channel);
+
+      if (
+        (channel === 'locomotion' || channel === 'action') &&
+        typeof this.renderer.setPose === 'function' &&
+        !this._activeByChannel.has('locomotion') &&
+        !this._activeByChannel.has('action')
+      ) {
+        this.renderer.setPose('idle');
+      }
+
       return true;
     }
 
