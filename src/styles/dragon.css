@@ -1,0 +1,286 @@
+/* Dragon Companion — Shadow DOM Isolated Styles */
+
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  pointer-events: none;
+  display: block;
+}
+
+.dc-viewport-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dc-dragon-stage {
+  position: absolute;
+  bottom: 16px;
+  right: 24px;
+  width: var(--dc-width, 220px);
+  height: auto;
+  pointer-events: none;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+#dragon-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+}
+
+/* =========================================================
+   Articulated Transform Origins (matching 320x260 viewBox)
+   ========================================================= */
+
+#dragon-shadow {
+  transform-origin: 158px 216px;
+}
+
+#dragon-torso {
+  transform-origin: 162px 158px;
+}
+
+#dragon-neck-head {
+  transform-origin: 188px 132px;
+}
+
+#dragon-head {
+  transform-origin: 208px 90px;
+}
+
+#dragon-jaw-lower {
+  transform-origin: 212px 96px;
+}
+
+#dragon-eyelid-right {
+  transform-origin: 222.5px 80.5px;
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+#dragon-tail-base {
+  transform-origin: 124px 150px;
+}
+
+#dragon-tail-mid {
+  transform-origin: 74px 164px;
+}
+
+#dragon-tail-tip {
+  transform-origin: 37px 124px;
+}
+
+#dragon-wing-front {
+  transform-origin: 170px 124px;
+}
+
+#dragon-wing-back {
+  transform-origin: 158px 118px;
+}
+
+#dragon-leg-front-right {
+  transform-origin: 194px 150px;
+}
+
+#dragon-leg-back-right {
+  transform-origin: 142px 155px;
+}
+
+#dragon-leg-front-left {
+  transform-origin: 188px 150px;
+}
+
+#dragon-leg-back-left {
+  transform-origin: 140px 155px;
+}
+
+/* =========================================================
+   Animation States (toggled by AnimationController)
+   ========================================================= */
+
+/* 1. Natural Idle Breathing */
+.dc-anim-breathe #dragon-torso {
+  animation: dc-breathe-torso 3.6s ease-in-out infinite;
+}
+
+.dc-anim-breathe #dragon-neck-head {
+  animation: dc-breathe-neck 3.6s ease-in-out infinite;
+}
+
+.dc-anim-breathe #dragon-shadow {
+  animation: dc-breathe-shadow 3.6s ease-in-out infinite;
+}
+
+@keyframes dc-breathe-torso {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: translateY(-1.8px) scaleY(1.028) scaleX(1.012);
+  }
+}
+
+@keyframes dc-breathe-neck {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.2px) rotate(-1.4deg);
+  }
+}
+
+@keyframes dc-breathe-shadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.96);
+    opacity: 0.88;
+  }
+}
+
+/* 2. Eye Blinking */
+.dc-anim-blink #dragon-eyelid-right {
+  animation: dc-eyelid-blink 220ms cubic-bezier(0.4, 0, 0.2, 1) 1 forwards;
+}
+
+@keyframes dc-eyelid-blink {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  42% {
+    transform: scaleY(1.05);
+    opacity: 1;
+  }
+  58% {
+    transform: scaleY(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+/* 3. Subtle Articulated Tail Movement */
+.dc-anim-tail-sway #dragon-tail-base {
+  animation: dc-tail-base-sway 4.4s ease-in-out infinite;
+}
+
+.dc-anim-tail-sway #dragon-tail-mid {
+  animation: dc-tail-mid-sway 4.4s ease-in-out infinite;
+  animation-delay: -0.45s;
+}
+
+.dc-anim-tail-sway #dragon-tail-tip {
+  animation: dc-tail-tip-sway 4.4s ease-in-out infinite;
+  animation-delay: -0.9s;
+}
+
+@keyframes dc-tail-base-sway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes dc-tail-mid-sway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes dc-tail-tip-sway {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+/* 4. Basic Wing Movement (Idle Folded Shift & Active Flap) */
+.dc-anim-wing-idle #dragon-wing-front {
+  animation: dc-wing-front-idle 3.6s ease-in-out infinite;
+}
+
+.dc-anim-wing-idle #dragon-wing-back {
+  animation: dc-wing-back-idle 3.6s ease-in-out infinite;
+}
+
+@keyframes dc-wing-front-idle {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(2.8deg) translateY(-1.5px);
+  }
+}
+
+@keyframes dc-wing-back-idle {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-2.2deg) translateY(-1.2px);
+  }
+}
+
+.dc-anim-wing-flap #dragon-wing-front {
+  animation: dc-wing-front-flap 0.85s ease-in-out infinite;
+}
+
+.dc-anim-wing-flap #dragon-wing-back {
+  animation: dc-wing-back-flap 0.85s ease-in-out infinite;
+}
+
+@keyframes dc-wing-front-flap {
+  0%, 100% {
+    transform: rotate(-4deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(22deg) scaleY(0.86);
+  }
+}
+
+@keyframes dc-wing-back-flap {
+  0%, 100% {
+    transform: rotate(2deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(-18deg) scaleY(0.88);
+  }
+}
+
+/* =========================================================
+   Paused & Reduced Motion Support
+   ========================================================= */
+
+.dc-paused *,
+.dc-reduced-motion * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

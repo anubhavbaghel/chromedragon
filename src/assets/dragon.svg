@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="320" height="260" id="dragon-svg" role="img" aria-label="Dark-fantasy dragon companion">
+  <defs>
+    <!-- Charcoal scale gradients -->
+    <linearGradient id="grad-scale-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#313744" />
+      <stop offset="55%" stop-color="#222630" />
+      <stop offset="100%" stop-color="#161920" />
+    </linearGradient>
+
+    <linearGradient id="grad-scale-mid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c4352" />
+      <stop offset="100%" stop-color="#232833" />
+    </linearGradient>
+
+    <linearGradient id="grad-scale-far" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#222630" />
+      <stop offset="100%" stop-color="#13161c" />
+    </linearGradient>
+
+    <!-- Underbelly & chest plate gradient -->
+    <linearGradient id="grad-belly" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4d5667" />
+      <stop offset="60%" stop-color="#373e4c" />
+      <stop offset="100%" stop-color="#272c36" />
+    </linearGradient>
+
+    <!-- Wing membrane gradients -->
+    <linearGradient id="grad-wing-front" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#2b313d" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#1c222a" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#152422" stop-opacity="0.9" />
+    </linearGradient>
+
+    <linearGradient id="grad-wing-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e222b" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#12151b" stop-opacity="0.88" />
+    </linearGradient>
+
+    <!-- Horns and claws -->
+    <linearGradient id="grad-horn" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2d323d" />
+      <stop offset="50%" stop-color="#5b6373" />
+      <stop offset="100%" stop-color="#9ca3b2" />
+    </linearGradient>
+
+    <!-- Emerald eye radial glow -->
+    <radialGradient id="grad-eye-emerald" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#6ee7b7" />
+      <stop offset="45%" stop-color="#10b981" />
+      <stop offset="85%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </radialGradient>
+
+    <!-- Ground shadow -->
+    <radialGradient id="grad-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#090b0f" stop-opacity="0.42" />
+      <stop offset="70%" stop-color="#090b0f" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#090b0f" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <g id="dragon-root">
+    <!-- Ground contact shadow -->
+    <ellipse id="dragon-shadow" cx="158" cy="216" rx="76" ry="13" fill="url(#grad-shadow)" />
+
+    <!-- Far (left) wing behind torso -->
+    <g id="dragon-wing-back">
+      <path id="dragon-wing-back-membrane"
+        d="M158 118 C142 82, 114 48, 86 38 C98 62, 102 82, 92 98 C108 94, 122 98, 128 112 C138 106, 148 110, 158 118 Z"
+        fill="url(#grad-wing-back)" stroke="#11141a" stroke-width="1.2" stroke-linejoin="round" />
+      <path id="dragon-wing-back-arm"
+        d="M158 118 C144 90, 122 62, 86 38 M132 84 C118 82, 104 88, 92 98 M142 97 C134 98, 129 104, 128 112"
+        fill="none" stroke="#2c323f" stroke-width="2.4" stroke-linecap="round" />
+    </g>
+
+    <!-- Long articulated tail (nested segments for wave motion) -->
+    <g id="dragon-tail">
+      <g id="dragon-tail-base">
+        <path
+          d="M126 154 C110 162, 98 172, 84 174 C76 175, 70 172, 66 168 L74 159 C82 162, 92 160, 106 150 C114 144, 120 142, 128 144 Z"
+          fill="url(#grad-scale-dark)" stroke="#12151c" stroke-width="1.3" stroke-linejoin="round" />
+        <!-- Tail dorsal ridge -->
+        <path d="M116 146 L111 139 L105 147 L99 142 L94 151" fill="none" stroke="#3c4454" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+
+        <g id="dragon-tail-mid">
+          <path
+            d="M72 169 C58 166, 46 156, 38 142 C34 135, 32 128, 34 122 L41 124 C42 132, 48 143, 60 153 C66 158, 72 160, 77 161 Z"
+            fill="url(#grad-scale-dark)" stroke="#12151c" stroke-width="1.2" stroke-linejoin="round" />
+
+          <g id="dragon-tail-tip">
+            <!-- Spade-lance tail fin -->
+            <path
+              d="M36 125 C28 116, 20 107, 17 97 C26 102, 34 107, 39 114 C43 107, 46 101, 47 95 C49 105, 45 117, 39 126 Z"
+              fill="#2c3340" stroke="#101319" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M36 123 L25 106" stroke="#10b981" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Far (left) hind leg -->
+    <g id="dragon-leg-back-left">
+      <path
+        d="M136 154 C126 164, 122 178, 128 190 L118 202 L126 205 L136 193 C139 182, 142 170, 146 158 Z"
+        fill="url(#grad-scale-far)" stroke="#101318" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M118 202 L113 206 M122 204 L118 208" stroke="#646d7d" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Far (left) foreleg -->
+    <g id="dragon-leg-front-left">
+      <path
+        d="M184 150 C186 168, 184 186, 180 202 L189 204 C193 188, 195 168, 192 150 Z"
+        fill="url(#grad-scale-far)" stroke="#101318" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M180 202 L176 207 M184 203 L182 208" stroke="#646d7d" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Torso & chest -->
+    <g id="dragon-torso">
+      <!-- Dorsal spines along back -->
+      <path id="dragon-dorsal-spines"
+        d="M132 142 L127 132 L139 138 L143 127 L151 134 L156 123 L163 130 L170 120 L176 128"
+        fill="#2e3442" stroke="#11141a" stroke-width="1.1" stroke-linejoin="round" />
+
+      <!-- Main torso silhouette -->
+      <path id="dragon-body-shell"
+        d="M122 148 C134 132, 160 126, 184 134 C198 138, 206 150, 202 166 C196 178, 174 182, 152 178 C134 175, 118 164, 122 148 Z"
+        fill="url(#grad-scale-dark)" stroke="#11141a" stroke-width="1.5" stroke-linejoin="round" />
+
+      <!-- Layered ventral chest plates -->
+      <g id="dragon-chest-plates">
+        <path
+          d="M148 176 C166 180, 188 176, 198 164 C202 154, 198 144, 190 139 C188 154, 172 166, 148 176 Z"
+          fill="url(#grad-belly)" stroke="#1b1f27" stroke-width="1" />
+        <path d="M164 173 C176 170, 187 164, 195 156" fill="none" stroke="#222731" stroke-width="1.1" />
+        <path d="M174 166 C184 162, 192 156, 198 149" fill="none" stroke="#222731" stroke-width="1.1" />
+        <path d="M182 158 C189 154, 195 149, 198 143" fill="none" stroke="#222731" stroke-width="1.1" />
+      </g>
+
+      <!-- Subtle scale highlights on flank -->
+      <path d="M144 146 C150 144, 156 146, 160 150 M152 154 C158 152, 164 154, 168 158"
+        fill="none" stroke="#3f4758" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
+    </g>
+
+    <!-- Neck & Head Assembly -->
+    <g id="dragon-neck-head">
+      <!-- Graceful S-curve neck -->
+      <g id="dragon-neck">
+        <!-- Neck dorsal spines -->
+        <path d="M180 128 L173 119 L184 118 L179 109 L190 109 L187 100 L198 101"
+          fill="#2d3340" stroke="#11141a" stroke-width="1.1" stroke-linejoin="round" />
+        <path
+          d="M176 135 C184 120, 190 104, 198 90 L216 96 C210 112, 206 128, 198 144 C190 142, 182 140, 176 135 Z"
+          fill="url(#grad-scale-dark)" stroke="#11141a" stroke-width="1.4" stroke-linejoin="round" />
+        <!-- Neck throat plates -->
+        <path
+          d="M198 143 C205 130, 209 114, 214 99 L207 98 C202 114, 198 128, 191 141 Z"
+          fill="url(#grad-belly)" opacity="0.9" />
+        <path d="M198 128 L206 130 M201 118 L209 120 M204 108 L212 110"
+          stroke="#222731" stroke-width="1" stroke-linecap="round" />
+      </g>
+
+      <!-- Head -->
+      <g id="dragon-head">
+        <!-- Swept-back obsidian horns -->
+        <g id="dragon-horns">
+          <!-- Far horn -->
+          <path d="M206 77 C194 64, 182 54, 170 46 C182 57, 191 67, 200 80 Z"
+            fill="#272c36" stroke="#101319" stroke-width="1.1" stroke-linejoin="round" />
+          <!-- Primary foreground horn -->
+          <path d="M210 78 C198 61, 182 46, 162 36 C176 49, 190 64, 202 82 Z"
+            fill="url(#grad-horn)" stroke="#101319" stroke-width="1.2" stroke-linejoin="round" />
+          <!-- Cheek / jaw spur -->
+          <path d="M207 93 L192 94 L203 99 Z"
+            fill="#474f5e" stroke="#101319" stroke-width="1" stroke-linejoin="round" />
+        </g>
+
+        <!-- Lower jaw (articulated for future expressions/fire) -->
+        <g id="dragon-jaw-lower">
+          <path
+            d="M210 95 C224 98, 240 97, 250 93 C246 100, 234 103, 218 102 C211 101, 207 99, 210 95 Z"
+            fill="url(#grad-belly)" stroke="#11141a" stroke-width="1.2" stroke-linejoin="round" />
+        </g>
+
+        <!-- Upper skull & refined snout -->
+        <path id="dragon-snout"
+          d="M198 85 C202 76, 214 73, 226 76 C238 79, 249 83, 256 88 C258 91, 255 94, 248 95 C235 96, 220 96, 208 94 C201 92, 196 89, 198 85 Z"
+          fill="url(#grad-scale-mid)" stroke="#11141a" stroke-width="1.4" stroke-linejoin="round" />
+
+        <!-- Brow ridge & nasal crest -->
+        <path d="M212 78 C221 76, 228 79, 232 82" fill="none" stroke="#535c6e" stroke-width="1.4" stroke-linecap="round" />
+        <!-- Nostril -->
+        <ellipse cx="249" cy="87" rx="2.1" ry="1.1" transform="rotate(-14 249 87)" fill="#101318" />
+        <!-- Intelligent subtle mouth line -->
+        <path d="M218 94 C229 96, 242 95, 252 91" fill="none" stroke="#11141a" stroke-width="1.2" stroke-linecap="round" />
+
+        <!-- Expressive Emerald-Green Eye -->
+        <g id="dragon-eye-right">
+          <!-- Eye socket -->
+          <path d="M215 83 C219 79, 227 80, 230 84 C227 88, 219 88, 215 83 Z"
+            fill="#0b0e13" stroke="#181c24" stroke-width="0.9" />
+          <!-- Emerald iris -->
+          <ellipse cx="222.5" cy="83.6" rx="4.4" ry="3.2" fill="url(#grad-eye-emerald)" />
+          <!-- Vertical dragon slit pupil -->
+          <ellipse cx="222.8" cy="83.6" rx="1.15" ry="2.7" fill="#070a0d" />
+          <!-- Crisp specular catchlights -->
+          <circle cx="221.2" cy="82.3" r="1.05" fill="#ecfdf5" />
+          <circle cx="224.2" cy="84.7" r="0.5" fill="#a7f3d0" opacity="0.85" />
+        </g>
+
+        <!-- Articulated Eyelid (scales vertically during blink) -->
+        <g id="dragon-eyelid-right">
+          <path d="M214.5 83.2 C218.5 78.5, 227.5 79.5, 230.5 84 C227 88.2, 218.5 88.2, 214.5 83.2 Z"
+            fill="#272c38" stroke="#11141a" stroke-width="0.8" />
+        </g>
+      </g>
+    </g>
+
+    <!-- Foreground (right) hind leg -->
+    <g id="dragon-leg-back-right">
+      <path
+        d="M142 152 C154 156, 158 170, 148 182 C142 188, 144 196, 150 202 L134 209 L126 206 L136 196 C132 186, 130 172, 134 158 Z"
+        fill="url(#grad-scale-dark)" stroke="#11141a" stroke-width="1.4" stroke-linejoin="round" />
+      <!-- Claws -->
+      <path d="M134 209 L140 213 M130 208 L135 213 M126 206 L129 211"
+        stroke="#8d95a5" stroke-width="1.7" stroke-linecap="round" />
+    </g>
+
+    <!-- Foreground (right) foreleg -->
+    <g id="dragon-leg-front-right">
+      <path
+        d="M188 148 C196 156, 198 174, 194 196 L192 208 L204 209 C205 194, 206 172, 200 152 Z"
+        fill="url(#grad-scale-dark)" stroke="#11141a" stroke-width="1.4" stroke-linejoin="round" />
+      <!-- Foreleg claws -->
+      <path d="M192 208 L190 213 M197 209 L197 214 M202 209 L205 213"
+        stroke="#8d95a5" stroke-width="1.7" stroke-linecap="round" />
+    </g>
+
+    <!-- Foreground (right) detailed wing -->
+    <g id="dragon-wing-front">
+      <!-- Scalloped wing membrane -->
+      <path id="dragon-wing-front-membrane"
+        d="M170 124
+           C156 84, 126 42, 76 22
+           C92 54, 96 82, 82 114
+           C98 104, 114 106, 122 122
+           C134 114, 146 116, 152 130
+           C160 125, 165 124, 170 124 Z"
+        fill="url(#grad-wing-front)" stroke="#11141a" stroke-width="1.4" stroke-linejoin="round" />
+
+      <!-- Subtle membrane veins -->
+      <path d="M126 84 C112 92, 98 100, 88 110 M144 98 C134 105, 128 112, 122 120"
+        fill="none" stroke="#2c3543" stroke-width="1" stroke-linecap="round" opacity="0.7" />
+
+      <!-- Wing arm & finger spars -->
+      <path id="dragon-wing-front-arm"
+        d="M170 124 C154 98, 134 64, 76 22
+           M132 72 C114 82, 96 96, 82 114
+           M144 86 C132 96, 126 108, 122 122
+           M156 103 C150 110, 149 119, 152 130"
+        fill="none" stroke="#3c4454" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Wing thumb claw at wrist apex -->
+      <path d="M126 65 L120 55 L130 62 Z" fill="url(#grad-horn)" stroke="#101319" stroke-width="1" />
+    </g>
+  </g>
+</svg>

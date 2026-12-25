@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dragon Companion — Animation Preview & Rig Inspector</title>
+  <link rel="stylesheet" href="preview.css" />
+</head>
+<body class="theme-dark">
+  <header class="topbar">
+    <div>
+      <h1>Dragon Companion — Batch 1 Rig &amp; Animation Preview</h1>
+      <p class="subtitle">Shadow DOM isolated SVG rig • CSS articulated transforms • rAF controller</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-theme" type="button">Toggle Light/Dark Page</button>
+      <button id="btn-page-click-test" type="button">Page Click Test (0)</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="controls-panel" aria-label="Animation Controls">
+      <div class="panel-group">
+        <h2>Playback</h2>
+        <div class="btn-row">
+          <button id="btn-idle" type="button" class="primary">Start Idle</button>
+          <button id="btn-pause" type="button">Pause</button>
+          <button id="btn-resume" type="button">Resume</button>
+          <button id="btn-stop" type="button">Stop All</button>
+        </div>
+      </div>
+
+      <div class="panel-group">
+        <h2>Registered Animations</h2>
+        <div id="animation-list" class="anim-grid"></div>
+      </div>
+
+      <div class="panel-group">
+        <h2>Scale &amp; Accessibility</h2>
+        <label class="control-row">
+          <span>Scale: <strong id="scale-value">1.2x</strong></span>
+          <input id="scale-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.2" />
+        </label>
+        <label class="checkbox-row">
+          <input id="chk-reduced-motion" type="checkbox" />
+          <span>Simulate <code>prefers-reduced-motion: reduce</code></span>
+        </label>
+      </div>
+
+      <div class="panel-group">
+        <h2>Articulated Parts (<span id="part-count">0</span>)</h2>
+        <select id="part-select" size="7" aria-label="Articulated SVG parts"></select>
+        <p class="hint">Select a part ID to verify its independent SVG element and bounding box.</p>
+      </div>
+
+      <div class="panel-group">
+        <h2>Active Channels</h2>
+        <pre id="status-log" class="status-log">Initializing...</pre>
+      </div>
+    </section>
+
+    <section class="stage-info" aria-label="Simulated Webpage Content">
+      <article class="mock-article">
+        <h2>Simulated Host Webpage</h2>
+        <p>
+          The dragon renders inside a fixed <strong>Shadow DOM</strong> overlay in the bottom-right corner
+          of the viewport. Clicking anywhere outside the dragon silhouette passes cleanly through to the
+          host webpage without CSS or DOM interference.
+        </p>
+        <p>
+          Use the controls on the left to test independent animation channels:
+          <code>idle-breathe</code>, <code>eye-blink</code>, <code>tail-sway</code>,
+          <code>wing-idle</code>, and <code>wing-flap</code>.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script src="../src/storage/shared-storage.js"></script>
+  <script src="../src/core/animation-registry.js"></script>
+  <script src="../src/core/dragon-renderer.js"></script>
+  <script src="../src/core/animation-controller.js"></script>
+  <script src="../src/core/movement-engine.js"></script>
+  <script src="../src/core/interaction-controller.js"></script>
+  <script src="../src/core/behaviour-scheduler.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
