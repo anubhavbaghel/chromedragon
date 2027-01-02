@@ -154,7 +154,7 @@
     land(onArrive = null) {
       const b = this._getBounds();
       this.targetX = Math.max(b.minX, Math.min(b.maxX, this.x));
-      this.targetY = b.groundY;
+      this.targetY = this.getGroundYAt(this.targetX);
       this.mode = 'land';
       this._onArriveCallback = onArrive;
       this._setPitch(-8);
@@ -222,9 +222,15 @@
       const b = this._getBounds();
       this.x = Math.max(b.minX, Math.min(b.maxX, this.x));
       if (this.mode === 'idle' || this.mode === 'leap') {
-        this.y = b.groundY;
+        if (this.mode === 'idle' && this.x < 140 && this.y < b.vh * 0.55 && typeof this.renderer.getLeftCliffPerch === 'function') {
+          const leftSpot = this.renderer.getLeftCliffPerch();
+          this.x = leftSpot.x;
+          this.y = leftSpot.y;
+        } else {
+          this.y = this.getGroundYAt(this.x);
+        }
       } else {
-        this.y = Math.max(b.minY, Math.min(b.groundY, this.y));
+        this.y = Math.max(b.minY, Math.min(b.vh - b.dims.height - 10, this.y));
       }
       this._applyPosition();
     }
