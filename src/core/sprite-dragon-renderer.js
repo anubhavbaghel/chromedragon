@@ -91,8 +91,20 @@
     stretch_03: 'src/assets/sprites/stretch/tairn_stretch_03.png',
     stretch_04: 'src/assets/sprites/stretch/tairn_stretch_04.png',
     stretch_05: 'src/assets/sprites/stretch/tairn_stretch_05.png',
-    jump: 'src/assets/sprites/tairn_jump.png',
-    land: 'src/assets/sprites/tairn_land.png'
+    jump: 'src/assets/sprites/leap/tairn_leap_03.png',
+    land: 'src/assets/sprites/leap/tairn_leap_07.png',
+    leap_00: 'src/assets/sprites/leap/tairn_leap_00.png',
+    leap_01: 'src/assets/sprites/leap/tairn_leap_01.png',
+    leap_02: 'src/assets/sprites/leap/tairn_leap_02.png',
+    leap_03: 'src/assets/sprites/leap/tairn_leap_03.png',
+    leap_04: 'src/assets/sprites/leap/tairn_leap_04.png',
+    leap_05: 'src/assets/sprites/leap/tairn_leap_05.png',
+    leap_06: 'src/assets/sprites/leap/tairn_leap_06.png',
+    leap_07: 'src/assets/sprites/leap/tairn_leap_07.png',
+    leap_08: 'src/assets/sprites/leap/tairn_leap_08.png',
+    leap_09: 'src/assets/sprites/leap/tairn_leap_09.png',
+    leap_10: 'src/assets/sprites/leap/tairn_leap_10.png',
+    leap_11: 'src/assets/sprites/leap/tairn_leap_11.png'
   };
 
   /**

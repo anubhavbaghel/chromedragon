@@ -262,17 +262,10 @@
         this.y = Math.max(b.minY, baseY - arc);
 
         if (typeof this.renderer.setPose === 'function') {
-          if (t < 0.14) {
-            this.renderer.setPose('stretch'); // Crouch-coil anticipation
-          } else if (t < 0.6) {
-            this.renderer.setPose('jump');
-          } else if (t < 0.88) {
-            this.renderer.setPose('land');
-          } else {
-            this.renderer.setPose('stretch'); // Heavy touchdown absorb
-          }
+          const leapIdx = Math.min(11, Math.floor(t * 12));
+          this.renderer.setPose(`leap_${String(leapIdx).padStart(2, '0')}`);
         }
-        this._setPitch(t < 0.14 ? 4 : t < 0.52 ? -9 : t < 0.88 ? 5 : 0);
+        this._setPitch(0); // Leap frames carry authentic launch/crest/landing angles
 
         this._applyPosition();
         if (t >= 1) {
