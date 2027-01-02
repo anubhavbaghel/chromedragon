@@ -183,23 +183,27 @@ Row 4 (Unfurl -> Peak):
 ```text
 Using the attached reference image of Tairn (obsidian-black dragon), generate a 12-frame 2D pixel-art fire-breathing roar sprite sheet in a clean 4 columns × 3 rows grid on a flat solid #e5e7eb light-grey background.
 
-STRICT CONTINUITY: Keep the exact same dragon design, proportions, amber-gold eye, horns, scarred wings, and spiked Morningstartail as the reference. Crisp 64-bit pixel art, 1px dark outlines, NO ground shadow, NO text, NO grid lines. Keep all flames fully inside each cell with NO edge clipping.
+STRICT CONTINUITY: Keep the exact same dragon design, proportions, amber-gold eye, horns, scarred wings, and spiked Morningstartail as the reference. Crisp 64-bit pixel art, 1px dark outlines, NO ground shadow, NO text, NO grid lines.
+
+CRITICAL FRAMING RULE (NO FLAME CLIPPING):
+- Position Tairn slightly smaller and shifted to the LEFT HALF of each cell so there is generous empty #e5e7eb space in front of his snout on the right.
+- Angle his roaring head slightly UPWARD (~25°), keeping the entire flame plume, flame tip, and smoke completely inside each cell with visible empty grey margin on the right edge.
 
 SEQUENCE (left-to-right, top-to-bottom):
 Row 1 (Charge & Ignition):
 1. Head pulls back, chest swelling, brow fierce.
 2. Throat glowing warm amber-orange, jaws cracking open.
-3. Jaws wide open, bright sparks erupting from mouth, wings beginning to flare.
-4. Fire jet igniting forward, wings snapping wide.
+3. Jaws wide open, bright sparks erupting from mouth, wings beginning to flare with warm firelight on wing membranes.
+4. Compact fire jet igniting upward-right (~25°), wings snapping wide.
 
-Row 2 (Sustained Flame Stream):
-5. Full roaring amber-orange flame jet extending right (contained inside cell).
-6. Sustained flame flickering brightly, head thrust forward.
-7. Flame surging with hot white-gold core, chest puffed.
-8. Flame starting to narrow/taper at mouth.
+Row 2 (Sustained Flame Stream — Full Tip Visible):
+5. Full roaring amber-orange flame plume extending upward-right, full tapered flame tip clearly visible inside cell.
+6. Sustained flame flickering brightly, warm firelight illuminating chest plates and wing membranes, full tip inside cell.
+7. Flame surging with hot white-gold core, wings flared, full tip inside cell.
+8. Flame starting to narrow/taper at mouth, sparks flying.
 
 Row 3 (Taper & Cool-Down):
-9. Flame breaking into hot flying embers and dark smoke.
+9. Flame breaking into hot flying embers and dark smoke (contained inside cell).
 10. Jaws half-closing, trailing wisps of smoke & glowing sparks.
 11. Mouth closed, faint smoke curling from nostrils, wings folding.
 12. Settling seamlessly back into neutral stance.
