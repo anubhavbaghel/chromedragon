@@ -302,35 +302,42 @@
         const vy = this.y - prevY;
         this._updateFacing(vx);
 
-        // Dynamic aerodynamic pitch & wingbeat-vs-glide rhythm
+        // Dynamic aerodynamic pitch & 16-frame wingbeat/dive choreography
         if (this.flightStyle === 'soar') {
-          this._setPitch(Math.max(-8, Math.min(10, vy * 1.4)));
+          this._setPitch(Math.max(-6, Math.min(8, vy * 1.2)));
           if (typeof this.renderer.setPose === 'function') {
-            this.renderer.setPose('fly_mid');
+            this.renderer.setPose(rawT > 0.45 && rawT < 0.78 ? 'fly_10' : 'fly_04');
           }
         } else if (this.flightStyle === 'dive') {
-          if (rawT > 0.72) {
-            this._setPitch(-9);
-            if (typeof this.renderer.setPose === 'function') {
-              this.renderer.setPose('land');
-            }
-          } else {
-            this._setPitch(15);
-            if (typeof this.renderer.setPose === 'function') {
-              this.renderer.setPose('fly_down');
+          this._setPitch(0); // Dive frames already carry authentic body angle
+          if (typeof this.renderer.setPose === 'function') {
+            if (rawT < 0.18) {
+              this.renderer.setPose('fly_12');
+            } else if (rawT < 0.68) {
+              this.renderer.setPose('fly_13');
+            } else if (rawT < 0.85) {
+              this.renderer.setPose('fly_14');
+            } else {
+              this.renderer.setPose('fly_15');
             }
           }
         } else {
-          // 'climb' or 'cruise': alternating wingbeats and brief glides
-          const pitch = this.flightStyle === 'climb' ? -12 : Math.max(-10, Math.min(10, vy * 1.5));
+          // 'climb' or 'cruise': alternating 11-frame wingbeats and level glides
+          const pitch = this.flightStyle === 'climb' ? -8 : Math.max(-6, Math.min(8, vy * 1.2));
           this._setPitch(pitch);
           if (typeof this.renderer.setPose === 'function') {
-            const cycle = (now % 1900) / 1900;
-            if (this.flightStyle === 'cruise' && cycle > 0.62) {
-              this.renderer.setPose('fly_mid'); // Brief glide hold
+            const cycle = (now % 2100) / 2100;
+            if (this.flightStyle === 'cruise' && cycle > 0.68) {
+              this.renderer.setPose('fly_04'); // Soar glide hold
+            } else if (this.flightStyle === 'climb' && rawT < 0.25) {
+              this.renderer.setPose('fly_00');
             } else {
-              const frames = ['fly_up', 'fly_mid', 'fly_down', 'fly_mid'];
-              this.renderer.setPose(frames[Math.floor(now / 135) % frames.length]);
+              const frames = [
+                'fly_01', 'fly_02', 'fly_03', 'fly_04',
+                'fly_05', 'fly_06', 'fly_07', 'fly_08',
+                'fly_09', 'fly_10', 'fly_11'
+              ];
+              this.renderer.setPose(frames[Math.floor(now / 100) % frames.length]);
             }
           }
         }

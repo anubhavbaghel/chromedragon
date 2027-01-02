@@ -140,18 +140,23 @@
         }
       });
 
+      const FLY_LOOP = [
+        'fly_01', 'fly_02', 'fly_03', 'fly_04',
+        'fly_05', 'fly_06', 'fly_07', 'fly_08',
+        'fly_09', 'fly_10', 'fly_11'
+      ];
+
       this.registerAnimation({
         id: 'fly-cycle',
         label: 'Fly Cycle',
         channel: 'locomotion',
         cssClass: null,
         targets: ['dragon-sprite-rig'],
-        durationMs: 600,
+        durationMs: 1155,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            const frames = ['fly_up', 'fly_mid', 'fly_down', 'fly_mid'];
-            renderer.setPose(frames[Math.floor(now / 145) % frames.length]);
+            renderer.setPose(FLY_LOOP[Math.floor(now / 105) % FLY_LOOP.length]);
           }
         }
       });
@@ -166,7 +171,7 @@
         loop: true,
         onFrame: (_dt, _now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('fly_mid');
+            renderer.setPose('fly_04');
           }
         }
       });
