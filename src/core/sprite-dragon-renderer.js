@@ -54,6 +54,12 @@
       this.mountParent = options.mountParent || document.documentElement;
       this.cssUrl = options.cssUrl || this._resolveAssetUrl('src/styles/dragon.css');
       this.basePath = options.basePath || '';
+      this.cliffUrl =
+        options.cliffUrl ||
+        (this.basePath
+          ? this.basePath + 'src/assets/sprites/props/stone_cliff.png'
+          : this._resolveAssetUrl('src/assets/sprites/props/stone_cliff.png'));
+      this.showCliff = options.showCliff !== false;
       this.baseWidth = options.baseWidth || 220;
       this.scale = options.scale || 1;
 
@@ -108,6 +114,18 @@
       this.viewportLayer = document.createElement('div');
       this.viewportLayer.className = 'dc-viewport-layer';
 
+      this.cliffEl = document.createElement('div');
+      this.cliffEl.className = 'dc-cliff-stage';
+      this.cliffImgEl = document.createElement('img');
+      this.cliffImgEl.className = 'dc-cliff-img';
+      this.cliffImgEl.src = this.cliffUrl;
+      this.cliffImgEl.alt = '';
+      this.cliffImgEl.draggable = false;
+      this.cliffEl.appendChild(this.cliffImgEl);
+      if (!this.showCliff) {
+        this.cliffEl.style.display = 'none';
+      }
+
       this.stageEl = document.createElement('div');
       this.stageEl.className = 'dc-dragon-stage';
 
@@ -133,6 +151,7 @@
       this.rigEl.appendChild(this.imgEl);
       this.rigEl.appendChild(this.eyelidEl);
       this.stageEl.appendChild(this.rigEl);
+      this.viewportLayer.appendChild(this.cliffEl);
       this.viewportLayer.appendChild(this.stageEl);
       this.shadowRoot.appendChild(styleEl);
       this.shadowRoot.appendChild(this.viewportLayer);
@@ -201,11 +220,34 @@
       this.stageEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
     }
 
+    getCliffPerchLift() {
+      if (!this.showCliff || !this.cliffEl) return 0;
+      const cw = parseFloat(this.cliffEl.style.getPropertyValue('--dc-cliff-width')) || 195;
+      const ch = cw * (216 / 340);
+      // Distance from bottom of cliff up to the flat top plateau (~76% of cliff height)
+      return Math.round(ch * 0.76);
+    }
+
     resetCornerPosition() {
       const vw = root.innerWidth || 1280;
       const vh = root.innerHeight || 720;
       const dims = this.getStageDimensions();
-      this.setPosition(Math.max(16, vw - dims.width - 24), Math.max(16, vh - dims.height - 16));
+      const lift = this.getCliffPerchLift();
+      const homeX = Math.max(16, vw - dims.width - 24);
+      const homeY = Math.max(16, vh - dims.height - 12 - lift);
+      this.setPosition(homeX, homeY);
+      this._positionCliff(homeX, homeY, dims);
+    }
+
+    _positionCliff(homeX, homeY, dims) {
+      if (!this.cliffEl) return;
+      const cw = Math.round(dims.width * 0.88);
+      this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
+      const cliffX = Math.round(homeX + (dims.width - cw) * 0.48);
+      // Align cliff top plateau (~16% down cliff) with Tairn's paw baseline (~95% down dragon)
+      const ch = cw * (216 / 340);
+      const cliffY = Math.round(homeY + dims.height * 0.94 - ch * 0.16);
+      this.cliffEl.style.transform = `translate3d(${cliffX}px, ${cliffY}px, 0)`;
     }
 
     getPartIds() {
@@ -228,6 +270,16 @@
       const responsiveFactor = vw < 640 ? 0.72 : vw < 1024 ? 0.88 : 1;
       const widthPx = Math.round(this.baseWidth * responsiveFactor * this.scale);
       this.stageEl.style.setProperty('--dc-width', `${widthPx}px`);
+      if (this.cliffEl) {
+        const cw = Math.round(widthPx * 0.88);
+        this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
+        const vh = root.innerHeight || 720;
+        const dims = { width: widthPx, height: Math.round(widthPx * (280 / 360)) };
+        const lift = this.getCliffPerchLift();
+        const homeX = Math.max(16, vw - dims.width - 24);
+        const homeY = Math.max(16, vh - dims.height - 12 - lift);
+        this._positionCliff(homeX, homeY, dims);
+      }
     }
 
     destroy() {

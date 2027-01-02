@@ -65,7 +65,11 @@
       const minX = 12;
       const maxX = Math.max(minX, vw - dims.width - 12);
       const minY = 12;
-      const groundY = Math.max(minY, vh - dims.height - 14);
+      const cliffLift =
+        typeof this.renderer.getCliffPerchLift === 'function'
+          ? this.renderer.getCliffPerchLift()
+          : 0;
+      const groundY = Math.max(minY, vh - dims.height - 12 - cliffLift);
       return { minX, maxX, minY, groundY, vw, vh };
     }
 

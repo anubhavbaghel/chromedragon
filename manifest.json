@@ -39,6 +39,7 @@
         "src/assets/sprites/idle/*.png",
         "src/assets/sprites/snort/*.png",
         "src/assets/sprites/walk/*.png",
+        "src/assets/sprites/props/*.png",
         "src/styles/dragon.css"
       ],
       "matches": [

@@ -25,6 +25,28 @@
   pointer-events: none;
   transform-origin: bottom center;
   will-change: transform;
+  z-index: 2;
+}
+
+.dc-cliff-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dc-cliff-width, 200px);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.dc-cliff-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
 }
 
 #dragon-svg {
