@@ -59,7 +59,7 @@
         (this.basePath
           ? this.basePath + 'src/assets/sprites/props/stone_cliff.png'
           : this._resolveAssetUrl('src/assets/sprites/props/stone_cliff.png'));
-      this.showCliff = options.showCliff === true; // Unified into TerrainEngine by default
+      this.showCliff = options.showCliff !== false;
       this.baseWidth = options.baseWidth || 220;
       this.scale = options.scale || 1;
 
@@ -227,14 +227,14 @@
     }
 
     getCliffPerchLift() {
-      if (!this.cliffEl) return 0;
+      if (!this.showCliff || !this.cliffEl) return 0;
       const vw = root.innerWidth || 1280;
       const responsiveFactor = vw < 640 ? 0.72 : vw < 1024 ? 0.88 : 1;
       const dragonW = Math.round(this.baseWidth * responsiveFactor * this.scale);
-      const cw = Math.round(dragonW * 1.15);
-      const ch = Math.round(cw * (260 / 380));
-      // Matches TerrainEngine's unified cliff plateau height
-      return Math.round(ch * 0.88);
+      const cw = Math.round(dragonW * 0.86);
+      const ch = Math.round(cw * (320 / 280));
+      // Distance from bottom of viewport up to the sheer cliff summit (~91% of cliff height)
+      return Math.round(ch * 0.91);
     }
 
     resetCornerPosition() {
@@ -242,7 +242,7 @@
       const vh = root.innerHeight || 720;
       const dims = this.getStageDimensions();
       const lift = this.getCliffPerchLift();
-      const homeX = Math.max(16, vw - dims.width - 24);
+      const homeX = Math.max(16, vw - dims.width - 16);
       const homeY = Math.max(16, vh - dims.height - lift);
       this.setPosition(homeX, homeY);
       this._positionCliff(homeX, homeY, dims);
@@ -252,10 +252,9 @@
       if (!this.cliffEl) return;
       const vw = root.innerWidth || 1280;
       const vh = root.innerHeight || 720;
-      const cw = Math.round(dims.width * 1.05);
-      const ch = Math.round(cw * (260 / 380));
+      const cw = Math.round(dims.width * 0.86);
+      const ch = Math.round(cw * (320 / 280));
       this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
-      // Anchor flush to bottom-right corner so cliff rises out of viewport edge
       const cliffX = Math.max(0, vw - cw);
       const cliffY = Math.max(0, vh - ch);
       this.cliffEl.style.transform = `translate3d(${cliffX}px, ${cliffY}px, 0)`;
@@ -282,12 +281,12 @@
       const widthPx = Math.round(this.baseWidth * responsiveFactor * this.scale);
       this.stageEl.style.setProperty('--dc-width', `${widthPx}px`);
       if (this.cliffEl) {
-        const cw = Math.round(widthPx * 1.05);
+        const cw = Math.round(widthPx * 0.86);
         this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
         const vh = root.innerHeight || 720;
         const dims = { width: widthPx, height: Math.round(widthPx * (280 / 360)) };
         const lift = this.getCliffPerchLift();
-        const homeX = Math.max(16, vw - dims.width - 24);
+        const homeX = Math.max(16, vw - dims.width - 16);
         const homeY = Math.max(16, vh - dims.height - lift);
         this._positionCliff(homeX, homeY, dims);
       }

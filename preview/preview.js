@@ -38,12 +38,10 @@
 
     const registry = new AnimationRegistry();
     let controller = new AnimationController(renderer, registry);
-    let terrain = new TerrainEngine(renderer, controller);
-    let movement = new MovementEngine(renderer, controller, terrain);
-    let scheduler = new BehaviourScheduler(controller, movement, terrain);
+    let movement = new MovementEngine(renderer, controller);
+    let scheduler = new BehaviourScheduler(controller, movement);
     let interaction = new InteractionController(renderer, controller, movement, scheduler);
 
-    terrain.mount();
     movement.start();
     interaction.attach();
     scheduler.startIdle(true);
@@ -54,7 +52,6 @@
       scheduler.destroy();
       interaction.destroy();
       movement.destroy();
-      terrain.destroy();
       controller.destroy();
       renderer.destroy();
 
@@ -64,11 +61,9 @@
       renderer = createRenderer();
       await renderer.mount();
       controller = new AnimationController(renderer, registry);
-      terrain = new TerrainEngine(renderer, controller);
-      movement = new MovementEngine(renderer, controller, terrain);
-      scheduler = new BehaviourScheduler(controller, movement, terrain);
+      movement = new MovementEngine(renderer, controller);
+      scheduler = new BehaviourScheduler(controller, movement);
       interaction = new InteractionController(renderer, controller, movement, scheduler);
-      terrain.mount();
       movement.start();
       interaction.attach();
       scheduler.startIdle(autonomousChk.checked);

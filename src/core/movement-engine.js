@@ -87,12 +87,11 @@
 
     getGroundYAt(x) {
       const b = this._getBounds();
-      if (this.terrainEngine && typeof this.terrainEngine.getGroundHeightAt === 'function') {
-        const centerX = x + b.dims.width * 0.5;
-        const h = this.terrainEngine.getGroundHeightAt(centerX);
-        return Math.max(b.minY, b.vh - b.dims.height * 0.94 - h);
+      if (x >= b.homeX - 50) {
+        return b.groundY; // Cliff summit
       }
-      return b.groundY;
+      // Webpage floor when away from cliff
+      return Math.max(b.minY, b.vh - b.dims.height - 10);
     }
 
     walkTo(targetX, onArrive = null) {
