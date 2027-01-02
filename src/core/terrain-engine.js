@@ -63,18 +63,18 @@
       const prev = this.columns;
       this.columns = new Array(this.logicalW);
       for (let x = 0; x < this.logicalW; x++) {
-        // Multi-octave uneven highland slope
+        // Lower land volume: slim uneven ridge near the bottom edge (rows 26..31)
         const wave =
-          Math.sin(x * 0.028) * 3.2 +
-          Math.sin(x * 0.085 + 1.3) * 1.6 +
-          Math.cos(x * 0.19) * 0.8;
-        const surfaceY = Math.max(10, Math.min(24, Math.round(17 + wave)));
+          Math.sin(x * 0.032) * 1.8 +
+          Math.sin(x * 0.095 + 1.3) * 1.0 +
+          Math.cos(x * 0.21) * 0.6;
+        const surfaceY = Math.max(25, Math.min(31, Math.round(28 + wave)));
         const hash = ((x * 37 + 13) % 17);
         const existing = prev[x];
         this.columns[x] = {
           surfaceY,
-          tuftH: hash < 5 ? 3 : hash < 11 ? 2 : 1,
-          hasStone: hash === 15 || hash === 16,
+          tuftH: 4 + (hash % 5), // Taller 4-8px (8-16px screen) dense grass blades
+          hasStone: hash === 15,
           state: existing ? existing.state : 'lush',
           timer: existing ? existing.timer : 0
         };
@@ -176,33 +176,33 @@
         const sy = col.surfaceY;
 
         if (col.state === 'lush') {
-          // Deep basalt-earth strata matching stone_cliff.png
+          // Slim dark basalt-earth base
           ctx.fillStyle = '#0f1115';
-          ctx.fillRect(x, sy + 5, 1, H - (sy + 5));
-          ctx.fillStyle = (x % 5 === 0) ? '#1a1d24' : '#16181e';
-          ctx.fillRect(x, sy + 3, 1, 3);
-          ctx.fillStyle = '#24211e';
-          ctx.fillRect(x, sy + 2, 1, 1);
+          ctx.fillRect(x, sy + 2, 1, H - (sy + 2));
+          ctx.fillStyle = (x % 4 === 0) ? '#1a1d24' : '#16181e';
+          ctx.fillRect(x, sy + 1, 1, 2);
 
-          // Occasional embedded dark rock pebble
           if (col.hasStone) {
             ctx.fillStyle = '#313744';
-            ctx.fillRect(x, sy + 1, 1, 2);
-            ctx.fillStyle = '#485060';
-            ctx.fillRect(x, sy, 1, 1);
+            ctx.fillRect(x, sy, 1, 2);
           }
 
-          // Muted dark-fantasy moss & highland grass turf + 1px dark outline
+          // Dense, taller dark-fantasy grass blades with layered shading & 1px outline
+          const tipY = Math.max(2, sy - col.tuftH);
+          const midY = Math.floor((tipY + sy) / 2);
+
+          // Lower dense grass shadow
           ctx.fillStyle = '#1b291e';
-          ctx.fillRect(x, sy + 1, 1, 2);
-          ctx.fillStyle = (x % 3 === 0) ? '#273b29' : '#314932';
-          ctx.fillRect(x, sy, 1, 1);
-
-          const tipY = Math.max(1, sy - col.tuftH);
-          ctx.fillStyle = (x % 2 === 0) ? '#3d593c' : '#2f4731';
-          ctx.fillRect(x, tipY, 1, col.tuftH);
-
-          // 1px dark outline on grass tip for crisp 64-bit pixel look
+          ctx.fillRect(x, midY, 1, sy - midY + 1);
+          // Upper blade body
+          ctx.fillStyle = (x % 3 === 0) ? '#29402b' : (x % 2 === 0 ? '#375437' : '#2f4931');
+          ctx.fillRect(x, tipY, 1, Math.max(1, midY - tipY + 1));
+          // Subtle tip highlight on taller blades
+          if (col.tuftH >= 6 && x % 2 === 0) {
+            ctx.fillStyle = '#476644';
+            ctx.fillRect(x, tipY, 1, 2);
+          }
+          // 1px dark outline at blade tip
           ctx.fillStyle = '#090b0f';
           ctx.fillRect(x, tipY - 1, 1, 1);
         } else if (col.state === 'burning') {
