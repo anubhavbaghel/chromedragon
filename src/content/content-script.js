@@ -11,7 +11,7 @@
 
     try {
       const storage = new ns.SharedStorage();
-      const savedScale = await storage.get('dragonScale', 1);
+      const savedScale = await storage.get('dragonScale', 0.8);
 
       const renderer = new ns.SpriteDragonRenderer({
         scale: savedScale

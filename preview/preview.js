@@ -16,7 +16,7 @@
   async function bootPreview() {
     const storage = new SharedStorage();
     let mode = 'sprite';
-    let currentScale = 1.2;
+    let currentScale = 0.8;
 
     function createRenderer() {
       if (mode === 'sprite') {

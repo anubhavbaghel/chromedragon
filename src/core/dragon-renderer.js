@@ -42,7 +42,7 @@
       this.svgUrl = options.svgUrl || this._resolveAssetUrl('src/assets/dragon.svg');
       this.cssUrl = options.cssUrl || this._resolveAssetUrl('src/styles/dragon.css');
       this.baseWidth = options.baseWidth || 220;
-      this.scale = options.scale || 1;
+      this.scale = options.scale || 0.8;
 
       this.hostEl = null;
       this.shadowRoot = null;

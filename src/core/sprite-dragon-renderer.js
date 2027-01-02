@@ -77,7 +77,7 @@
           : this._resolveAssetUrl('src/assets/sprites/props/stone_cliff.png'));
       this.showCliff = options.showCliff !== false;
       this.baseWidth = options.baseWidth || 220;
-      this.scale = options.scale || 1;
+      this.scale = options.scale || 0.8;
 
       this.poses = {};
       const customPoses = options.poses || DEFAULT_POSES;
