@@ -222,10 +222,10 @@
 
     getCliffPerchLift() {
       if (!this.showCliff || !this.cliffEl) return 0;
-      const cw = parseFloat(this.cliffEl.style.getPropertyValue('--dc-cliff-width')) || 195;
-      const ch = cw * (216 / 340);
-      // Distance from bottom of cliff up to the flat top plateau (~76% of cliff height)
-      return Math.round(ch * 0.76);
+      const cw = parseFloat(this.cliffEl.style.getPropertyValue('--dc-cliff-width')) || 220;
+      const ch = cw * (260 / 380);
+      // Distance from bottom of viewport up to the elevated cliff plateau (~88% of cliff height)
+      return Math.round(ch * 0.88);
     }
 
     resetCornerPosition() {
@@ -234,19 +234,21 @@
       const dims = this.getStageDimensions();
       const lift = this.getCliffPerchLift();
       const homeX = Math.max(16, vw - dims.width - 24);
-      const homeY = Math.max(16, vh - dims.height - 12 - lift);
+      const homeY = Math.max(16, vh - dims.height - lift);
       this.setPosition(homeX, homeY);
       this._positionCliff(homeX, homeY, dims);
     }
 
-    _positionCliff(homeX, homeY, dims) {
+    _positionCliff(_homeX, _homeY, dims) {
       if (!this.cliffEl) return;
-      const cw = Math.round(dims.width * 0.88);
+      const vw = root.innerWidth || 1280;
+      const vh = root.innerHeight || 720;
+      const cw = Math.round(dims.width * 1.05);
+      const ch = Math.round(cw * (260 / 380));
       this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
-      const cliffX = Math.round(homeX + (dims.width - cw) * 0.48);
-      // Align cliff top plateau (~16% down cliff) with Tairn's paw baseline (~95% down dragon)
-      const ch = cw * (216 / 340);
-      const cliffY = Math.round(homeY + dims.height * 0.94 - ch * 0.16);
+      // Anchor flush to bottom-right corner so cliff rises out of viewport edge
+      const cliffX = Math.max(0, vw - cw);
+      const cliffY = Math.max(0, vh - ch);
       this.cliffEl.style.transform = `translate3d(${cliffX}px, ${cliffY}px, 0)`;
     }
 
@@ -271,13 +273,13 @@
       const widthPx = Math.round(this.baseWidth * responsiveFactor * this.scale);
       this.stageEl.style.setProperty('--dc-width', `${widthPx}px`);
       if (this.cliffEl) {
-        const cw = Math.round(widthPx * 0.88);
+        const cw = Math.round(widthPx * 1.05);
         this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
         const vh = root.innerHeight || 720;
         const dims = { width: widthPx, height: Math.round(widthPx * (280 / 360)) };
         const lift = this.getCliffPerchLift();
         const homeX = Math.max(16, vw - dims.width - 24);
-        const homeY = Math.max(16, vh - dims.height - 12 - lift);
+        const homeY = Math.max(16, vh - dims.height - lift);
         this._positionCliff(homeX, homeY, dims);
       }
     }
