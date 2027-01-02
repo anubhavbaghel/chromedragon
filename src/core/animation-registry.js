@@ -141,9 +141,8 @@
       });
 
       const FLY_LOOP = [
-        'fly_01', 'fly_02', 'fly_03', 'fly_04',
-        'fly_05', 'fly_06', 'fly_07', 'fly_08',
-        'fly_09', 'fly_10', 'fly_11'
+        'fly_up', 'fly_mid', 'fly_04', 'fly_05',
+        'fly_06', 'fly_down', 'fly_05', 'fly_04', 'fly_mid'
       ];
 
       this.registerAnimation({
@@ -152,11 +151,11 @@
         channel: 'locomotion',
         cssClass: null,
         targets: ['dragon-sprite-rig'],
-        durationMs: 1155,
+        durationMs: 900,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose(FLY_LOOP[Math.floor(now / 105) % FLY_LOOP.length]);
+            renderer.setPose(FLY_LOOP[Math.floor(now / 100) % FLY_LOOP.length]);
           }
         }
       });

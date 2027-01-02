@@ -310,11 +310,11 @@
         const vy = this.y - prevY;
         this._updateFacing(vx, 0.25);
 
-        // Dynamic aerodynamic pitch & 16-frame wingbeat/dive choreography
+        // Dynamic aerodynamic pitch & true horizontal airborne wingbeat choreography
         if (this.flightStyle === 'soar') {
           this._setPitch(Math.max(-6, Math.min(8, vy * 1.2)));
           if (typeof this.renderer.setPose === 'function') {
-            this.renderer.setPose(rawT > 0.45 && rawT < 0.78 ? 'fly_10' : 'fly_04');
+            this.renderer.setPose(rawT > 0.45 && rawT < 0.78 ? 'fly_04' : 'fly_mid');
           }
         } else if (this.flightStyle === 'dive') {
           this._setPitch(0); // Dive frames already carry authentic body angle
@@ -330,20 +330,15 @@
             }
           }
         } else {
-          // 'climb' or 'cruise': continuous 11-frame wingbeats (with subtle soar bank at crest)
-          const pitch = this.flightStyle === 'climb' ? -8 : Math.max(-6, Math.min(8, vy * 1.2));
+          // 'climb' or 'cruise': streamlined horizontal wingbeats (no standing/dangling poses)
+          const pitch = this.flightStyle === 'climb' ? -10 : Math.max(-6, Math.min(8, vy * 1.2));
           this._setPitch(pitch);
           if (typeof this.renderer.setPose === 'function') {
-            if (this.flightStyle === 'climb' && rawT < 0.22) {
-              this.renderer.setPose('fly_00');
-            } else {
-              const frames = [
-                'fly_01', 'fly_02', 'fly_03', 'fly_04',
-                'fly_05', 'fly_06', 'fly_07', 'fly_08',
-                'fly_09', 'fly_10', 'fly_11'
-              ];
-              this.renderer.setPose(frames[Math.floor(now / 95) % frames.length]);
-            }
+            const frames = [
+              'fly_up', 'fly_mid', 'fly_04', 'fly_05',
+              'fly_06', 'fly_down', 'fly_05', 'fly_04', 'fly_mid'
+            ];
+            this.renderer.setPose(frames[Math.floor(now / 95) % frames.length]);
           }
         }
 
