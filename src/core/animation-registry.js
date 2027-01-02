@@ -110,18 +110,23 @@
         loop: false
       });
 
+      const WALK_FRAMES = [
+        'walk_00', 'walk_01', 'walk_02', 'walk_03',
+        'walk_04', 'walk_05', 'walk_06', 'walk_07',
+        'walk_08', 'walk_09', 'walk_10', 'walk_11'
+      ];
+
       this.registerAnimation({
         id: 'walk-cycle',
         label: 'Walk Cycle',
         channel: 'locomotion',
         cssClass: 'dc-anim-walk',
         targets: ['dragon-sprite-rig'],
-        durationMs: 720,
+        durationMs: 1080,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            const frames = ['idle', 'walk', 'idle', 'walk_2'];
-            renderer.setPose(frames[Math.floor(now / 180) % frames.length]);
+            renderer.setPose(WALK_FRAMES[Math.floor(now / 90) % WALK_FRAMES.length]);
           }
         }
       });

@@ -36,6 +36,7 @@
       "resources": [
         "src/assets/dragon.svg",
         "src/assets/sprites/*.png",
+        "src/assets/sprites/walk/*.png",
         "src/styles/dragon.css"
       ],
       "matches": [

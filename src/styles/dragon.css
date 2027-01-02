@@ -106,7 +106,7 @@
 }
 
 .dc-anim-walk .dc-sprite-img {
-  animation: dc-sprite-walk-bob 0.42s ease-in-out infinite;
+  animation: none;
 }
 
 .dc-anim-sleep .dc-sprite-img {
