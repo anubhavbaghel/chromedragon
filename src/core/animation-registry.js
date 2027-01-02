@@ -207,7 +207,9 @@
       });
 
       const ROAR_CHAIN = [
-        'snort_01', 'snort_02', 'roar', 'roar', 'roar', 'roar', 'snort_03', 'snort_04'
+        'roar_00', 'roar_01', 'roar_02', 'roar_03',
+        'roar_04', 'roar_05', 'roar_06', 'roar_07',
+        'roar_08', 'roar_09', 'roar_10', 'roar_11'
       ];
 
       this.registerAnimation({
@@ -216,11 +218,11 @@
         channel: 'action',
         cssClass: 'dc-anim-roar',
         targets: ['dragon-sprite-rig'],
-        durationMs: 1600,
+        durationMs: 1560,
         loop: false,
         onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            const idx = Math.min(ROAR_CHAIN.length - 1, Math.floor(elapsed / 200));
+            const idx = Math.min(ROAR_CHAIN.length - 1, Math.floor(elapsed / 130));
             renderer.setPose(ROAR_CHAIN[idx]);
           }
         }
