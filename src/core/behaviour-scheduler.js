@@ -9,11 +9,18 @@
    */
   const TRANSITIONS = {
     idle: [
-      { state: 'walk', weight: 28, minEnergy: 25 },
-      { state: 'fly', weight: 24, minEnergy: 40 },
-      { state: 'wing_flap_idle', weight: 16, minEnergy: 30 },
-      { state: 'sleep', weight: 20, maxEnergy: 55 },
-      { state: 'roar', weight: 12, minEnergy: 50 }
+      { state: 'sit', weight: 22, maxEnergy: 80 },
+      { state: 'snort', weight: 18 },
+      { state: 'tail_whip', weight: 12, minEnergy: 35 },
+      { state: 'wing_flare', weight: 10, minEnergy: 40 },
+      { state: 'walk', weight: 20, minEnergy: 30 },
+      { state: 'fly', weight: 14, minEnergy: 45 },
+      { state: 'roar', weight: 4, minEnergy: 55 }
+    ],
+    sit: [
+      { state: 'idle', weight: 40 },
+      { state: 'sleep', weight: 38, maxEnergy: 65 },
+      { state: 'snort', weight: 22 }
     ],
     walk: [
       { state: 'idle', weight: 75 },
@@ -22,11 +29,20 @@
     fly: [
       { state: 'idle', weight: 100 }
     ],
-    wing_flap_idle: [
+    snort: [
+      { state: 'idle', weight: 100 }
+    ],
+    tail_whip: [
+      { state: 'idle', weight: 100 }
+    ],
+    wing_flare: [
+      { state: 'idle', weight: 100 }
+    ],
+    wake_stretch: [
       { state: 'idle', weight: 100 }
     ],
     sleep: [
-      { state: 'idle', weight: 100 }
+      { state: 'wake_stretch', weight: 100 }
     ],
     roar: [
       { state: 'idle', weight: 100 }
@@ -35,9 +51,11 @@
 
   const COOLDOWNS_MS = {
     sleep: 45000,
-    roar: 25000,
-    wing_flap_idle: 20000,
-    fly: 14000
+    roar: 28000,
+    wing_flare: 22000,
+    tail_whip: 18000,
+    snort: 12000,
+    fly: 15000
   };
 
   /**
@@ -158,16 +176,38 @@
         return;
       }
 
-      if (nextState === 'wing_flap_idle') {
+      if (nextState === 'sit') {
         this._clearAmbientTimers();
-        this._adjustEnergy(-6);
         if (this.movementEngine) this.movementEngine.stopMoving();
-        this.animationController.play('wing-flap');
+        this.animationController.stopChannel('action');
+        this.animationController.play('sit-alert');
+        if (this._autonomous) {
+          this._stateTimerId = root.setTimeout(() => {
+            if (this._running && this.state === 'sit') {
+              this._transitionNext();
+            }
+          }, this._bellRandom(6500, 14000));
+        }
+        return;
+      }
+
+      if (nextState === 'snort' || nextState === 'tail_whip' || nextState === 'wing_flare' || nextState === 'wake_stretch') {
+        this._clearAmbientTimers();
+        if (this.movementEngine) this.movementEngine.stopMoving();
+        this.animationController.stopChannel('locomotion');
+        const map = {
+          snort: ['smoke-snort', 1250],
+          tail_whip: ['tail-whip', 1000],
+          wing_flare: ['wing-flare', 1350],
+          wake_stretch: ['wake-stretch', 1450]
+        };
+        const [animId, dur] = map[nextState];
+        this.animationController.play(animId);
         this._stateTimerId = root.setTimeout(() => {
-          if (this._running && this.state === 'wing_flap_idle') {
+          if (this._running && this.state === nextState) {
             this.setState('idle');
           }
-        }, 1750);
+        }, dur);
         return;
       }
 
@@ -182,7 +222,7 @@
           this._stateTimerId = root.setTimeout(() => {
             if (this._running && this.state === 'sleep') {
               this._adjustEnergy(55);
-              this.setState('idle');
+              this.setState('wake_stretch');
             }
           }, napMs);
         }
@@ -210,8 +250,8 @@
 
     notifyUserClick() {
       if (this.state === 'sleep') {
-        this._adjustEnergy(20);
-        this.setState('idle');
+        this._adjustEnergy(25);
+        this.setState('wake_stretch');
         return;
       }
 
@@ -221,8 +261,12 @@
         this.setState('roar');
         return;
       }
-      if (this.irritation >= 42) {
-        this.setState('wing_flap_idle');
+      if (this.irritation >= 48) {
+        this.setState(Math.random() < 0.5 ? 'wing_flare' : 'tail_whip');
+        return;
+      }
+      if (this.irritation >= 24) {
+        this.setState('snort');
         return;
       }
 

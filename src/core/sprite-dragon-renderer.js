@@ -21,7 +21,12 @@
     fly_mid: 'src/assets/sprites/tairn_fly_mid.png',
     fly_down: 'src/assets/sprites/tairn_fly_down.png',
     sleep: 'src/assets/sprites/tairn_sleep.png',
-    roar: 'src/assets/sprites/tairn_roar.png'
+    roar: 'src/assets/sprites/tairn_roar.png',
+    sit: 'src/assets/sprites/tairn_sit.png',
+    snort: 'src/assets/sprites/tairn_snort.png',
+    tail_whip: 'src/assets/sprites/tairn_tail_whip.png',
+    wing_flare: 'src/assets/sprites/tairn_wing_flare.png',
+    stretch: 'src/assets/sprites/tairn_stretch.png'
   };
 
   /**

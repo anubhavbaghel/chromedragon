@@ -152,6 +152,22 @@
       scheduler.setState('idle');
       refreshStatus();
     });
+    document.getElementById('btn-state-sit').addEventListener('click', () => {
+      scheduler.setState('sit');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-snort').addEventListener('click', () => {
+      scheduler.setState('snort');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-tail-whip').addEventListener('click', () => {
+      scheduler.setState('tail_whip');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-wing-flare').addEventListener('click', () => {
+      scheduler.setState('wing_flare');
+      refreshStatus();
+    });
     document.getElementById('btn-state-walk').addEventListener('click', () => {
       scheduler.setState('walk');
       refreshStatus();
@@ -162,6 +178,10 @@
     });
     document.getElementById('btn-state-sleep').addEventListener('click', () => {
       scheduler.setState('sleep');
+      refreshStatus();
+    });
+    document.getElementById('btn-state-stretch').addEventListener('click', () => {
+      scheduler.setState('wake_stretch');
       refreshStatus();
     });
     document.getElementById('btn-state-roar').addEventListener('click', () => {

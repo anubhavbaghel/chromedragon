@@ -176,6 +176,81 @@
           }
         }
       });
+
+      this.registerAnimation({
+        id: 'sit-alert',
+        label: 'Sit Alert',
+        channel: 'locomotion',
+        cssClass: 'dc-anim-breathe',
+        targets: ['dragon-sprite-rig'],
+        durationMs: 3600,
+        loop: true,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('sit');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'smoke-snort',
+        label: 'Smoke Snort',
+        channel: 'action',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1200,
+        loop: false,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('snort');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'tail-whip',
+        label: 'Tail Whip',
+        channel: 'action',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 950,
+        loop: false,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('tail_whip');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'wing-flare',
+        label: 'Wing Flare',
+        channel: 'action',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1300,
+        loop: false,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('wing_flare');
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'wake-stretch',
+        label: 'Wake Stretch',
+        channel: 'action',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1400,
+        loop: false,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('stretch');
+          }
+        }
+      });
     }
   }
 
