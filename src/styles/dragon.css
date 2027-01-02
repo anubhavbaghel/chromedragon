@@ -28,7 +28,8 @@
   z-index: 2;
 }
 
-.dc-cliff-stage {
+.dc-cliff-stage,
+.dc-cliff-left-stage {
   position: absolute;
   left: 0;
   top: 0;
@@ -37,6 +38,10 @@
   pointer-events: none;
   z-index: 1;
   will-change: transform;
+}
+
+.dc-cliff-left-stage {
+  width: var(--dc-left-cliff-width, 190px);
 }
 
 .dc-cliff-img {
@@ -111,7 +116,6 @@
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
 }
 
 .dc-sprite-eyelid {
@@ -150,33 +154,6 @@
 
 .dc-anim-sleep .dc-sprite-img {
   animation: dc-sprite-sleep 5s ease-in-out infinite;
-}
-
-.dc-sprite-rig::after {
-  content: '';
-  position: absolute;
-  left: 18%;
-  right: 16%;
-  bottom: 2%;
-  height: 7%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(6, 8, 12, 0.42) 0%, rgba(6, 8, 12, 0) 72%);
-  pointer-events: none;
-  z-index: -1;
-  transform: scale(var(--dc-shadow-scale, 1));
-  opacity: var(--dc-shadow-opacity, 1);
-  transition: opacity 150ms ease-out, transform 150ms ease-out;
-}
-
-.dc-sprite-rig[data-pose^="fly_"]::after,
-.dc-sprite-rig[data-pose="jump"]::after {
-  --dc-shadow-scale: 0.45;
-  --dc-shadow-opacity: 0.18;
-}
-
-.dc-sprite-rig[data-pose="sleep"]::after {
-  --dc-shadow-scale: 1.08;
-  --dc-shadow-opacity: 0.9;
 }
 
 .dc-anim-roar .dc-sprite-img {

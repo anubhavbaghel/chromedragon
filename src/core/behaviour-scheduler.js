@@ -170,16 +170,21 @@
           const cruiseX = Math.random() * Math.max(220, vw - 280) + 20;
           const cruiseY = Math.max(24, vh * (0.18 + Math.random() * 0.28));
 
-          // Multi-phase sequence: Power Climb -> Soar/Cruise -> Dive-Swoop back to Cliff!
+          // Multi-phase sequence: Power Climb -> Soar/Cruise -> Land on Left Mid-Air Cliff or Right Cliff
           this.movementEngine.flyTo(climbX, climbY, () => {
             if (!this._running || (this.state !== 'fly' && this.state !== 'soar' && this.state !== 'cruise')) return;
-            const midStyle = nextState === 'soar' ? 'soar' : 'cruise';
+            if (nextState === 'soar' || Math.random() < 0.35) {
+              this.movementEngine.flyToLeftCliff(() => {
+                if (this._running) this.setState('idle');
+              });
+              return;
+            }
             this.movementEngine.flyTo(cruiseX, cruiseY, () => {
               if (!this._running || (this.state !== 'fly' && this.state !== 'soar' && this.state !== 'cruise')) return;
               this.movementEngine.returnToCliff(() => {
                 if (this._running) this.setState('idle');
               });
-            }, { style: midStyle });
+            }, { style: 'cruise' });
           }, { style: 'climb' });
         }
         return;

@@ -111,6 +111,11 @@
         (this.basePath
           ? this.basePath + 'src/assets/sprites/props/stone_cliff.png'
           : this._resolveAssetUrl('src/assets/sprites/props/stone_cliff.png'));
+      this.leftCliffUrl =
+        options.leftCliffUrl ||
+        (this.basePath
+          ? this.basePath + 'src/assets/sprites/props/left_cliff.png'
+          : this._resolveAssetUrl('src/assets/sprites/props/left_cliff.png'));
       this.showCliff = options.showCliff !== false;
       this.baseWidth = options.baseWidth || 220;
       this.scale = options.scale || 0.8;
@@ -122,7 +127,7 @@
       }
 
       this.currentPose = 'idle';
-      this.facing = 'right';
+      this.facing = 'left'; // Default facing left across the webpage from the right cliff
       this.x = null;
       this.y = null;
 
@@ -174,8 +179,19 @@
       this.cliffImgEl.alt = '';
       this.cliffImgEl.draggable = false;
       this.cliffEl.appendChild(this.cliffImgEl);
+
+      this.leftCliffEl = document.createElement('div');
+      this.leftCliffEl.className = 'dc-cliff-left-stage';
+      this.leftCliffImgEl = document.createElement('img');
+      this.leftCliffImgEl.className = 'dc-cliff-img';
+      this.leftCliffImgEl.src = this.leftCliffUrl;
+      this.leftCliffImgEl.alt = '';
+      this.leftCliffImgEl.draggable = false;
+      this.leftCliffEl.appendChild(this.leftCliffImgEl);
+
       if (!this.showCliff) {
         this.cliffEl.style.display = 'none';
+        this.leftCliffEl.style.display = 'none';
       }
 
       this.stageEl = document.createElement('div');
@@ -183,7 +199,7 @@
 
       this.rigEl = document.createElement('div');
       this.rigEl.id = 'dragon-sprite-rig';
-      this.rigEl.className = 'dc-sprite-rig';
+      this.rigEl.className = 'dc-sprite-rig dc-facing-left';
       this.rigEl.setAttribute('data-pose', 'idle');
 
       this.imgEl = document.createElement('img');
@@ -204,6 +220,7 @@
       this.rigEl.appendChild(this.eyelidEl);
       this.stageEl.appendChild(this.rigEl);
       this.viewportLayer.appendChild(this.cliffEl);
+      this.viewportLayer.appendChild(this.leftCliffEl);
       this.viewportLayer.appendChild(this.stageEl);
       this.shadowRoot.appendChild(styleEl);
       this.shadowRoot.appendChild(this.viewportLayer);
@@ -301,15 +318,34 @@
     }
 
     _positionCliff(_homeX, _homeY, dims) {
-      if (!this.cliffEl) return;
       const vw = root.innerWidth || 1280;
       const vh = root.innerHeight || 720;
-      const cw = Math.round(dims.width * 0.86);
-      const ch = Math.round(cw * (320 / 280));
-      this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
-      const cliffX = Math.max(0, vw - cw);
-      const cliffY = Math.max(0, vh - ch);
-      this.cliffEl.style.transform = `translate3d(${cliffX}px, ${cliffY}px, 0)`;
+
+      if (this.cliffEl) {
+        const cw = Math.round(dims.width * 0.86);
+        const ch = Math.round(cw * (320 / 280));
+        this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
+        const cliffX = Math.max(0, vw - cw);
+        const cliffY = Math.max(0, vh - ch);
+        this.cliffEl.style.transform = `translate3d(${cliffX}px, ${cliffY}px, 0)`;
+      }
+
+      if (this.leftCliffEl) {
+        const lcw = Math.round(dims.width * 0.92);
+        this.leftCliffEl.style.setProperty('--dc-left-cliff-width', `${lcw}px`);
+        const leftCliffY = Math.round(vh * 0.34);
+        this.leftCliffEl.style.transform = `translate3d(0px, ${leftCliffY}px, 0)`;
+      }
+    }
+
+    getLeftCliffPerch() {
+      const vh = root.innerHeight || 720;
+      const dims = this.getStageDimensions();
+      const lcw = Math.round(dims.width * 0.92);
+      const leftCliffY = Math.round(vh * 0.34);
+      const dragonX = Math.max(8, Math.round((lcw - dims.width) * 0.4));
+      const dragonY = Math.max(12, Math.round(leftCliffY - dims.height * 0.92));
+      return { x: dragonX, y: dragonY };
     }
 
     getPartIds() {

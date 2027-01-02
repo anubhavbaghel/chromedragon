@@ -170,9 +170,32 @@
         b.groundY,
         () => {
           this._setPitch(0);
+          if (typeof this.renderer.setFacing === 'function') {
+            this.renderer.setFacing('left');
+          }
           if (typeof onArrive === 'function') onArrive();
         },
         { style: 'dive' }
+      );
+    }
+
+    flyToLeftCliff(onArrive = null) {
+      if (typeof this.renderer.getLeftCliffPerch !== 'function') {
+        this.returnToCliff(onArrive);
+        return;
+      }
+      const spot = this.renderer.getLeftCliffPerch();
+      this.flyTo(
+        spot.x,
+        spot.y,
+        () => {
+          this._setPitch(0);
+          if (typeof this.renderer.setFacing === 'function') {
+            this.renderer.setFacing('right');
+          }
+          if (typeof onArrive === 'function') onArrive();
+        },
+        { style: 'soar' }
       );
     }
 
