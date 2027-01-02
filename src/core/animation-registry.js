@@ -168,12 +168,17 @@
         cssClass: null,
         targets: ['dragon-sprite-rig'],
         durationMs: 1200,
-        loop: true,
-        onFrame: (_dt, _now, renderer) => {
-          if (typeof renderer.setPose === 'function') {
-            renderer.setPose('fly_04');
-          }
-        }
+        loop: true
+      });
+
+      this.registerAnimation({
+        id: 'flight-choreography',
+        label: 'Flight Choreography',
+        channel: 'locomotion',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1200,
+        loop: true
       });
 
       this.registerAnimation({

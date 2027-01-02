@@ -322,14 +322,11 @@
             }
           }
         } else {
-          // 'climb' or 'cruise': alternating 11-frame wingbeats and level glides
+          // 'climb' or 'cruise': continuous 11-frame wingbeats (with subtle soar bank at crest)
           const pitch = this.flightStyle === 'climb' ? -8 : Math.max(-6, Math.min(8, vy * 1.2));
           this._setPitch(pitch);
           if (typeof this.renderer.setPose === 'function') {
-            const cycle = (now % 2100) / 2100;
-            if (this.flightStyle === 'cruise' && cycle > 0.68) {
-              this.renderer.setPose('fly_04'); // Soar glide hold
-            } else if (this.flightStyle === 'climb' && rawT < 0.25) {
+            if (this.flightStyle === 'climb' && rawT < 0.22) {
               this.renderer.setPose('fly_00');
             } else {
               const frames = [
@@ -337,7 +334,7 @@
                 'fly_05', 'fly_06', 'fly_07', 'fly_08',
                 'fly_09', 'fly_10', 'fly_11'
               ];
-              this.renderer.setPose(frames[Math.floor(now / 100) % frames.length]);
+              this.renderer.setPose(frames[Math.floor(now / 95) % frames.length]);
             }
           }
         }

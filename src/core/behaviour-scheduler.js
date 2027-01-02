@@ -182,7 +182,7 @@
         this._clearAmbientTimers();
         this._adjustEnergy(-16);
         this.animationController.stopChannel('action');
-        this.animationController.play(nextState === 'soar' ? 'soar-glide' : 'fly-cycle');
+        this.animationController.play(nextState === 'soar' ? 'soar-glide' : 'flight-choreography');
         if (this.movementEngine) {
           const vw = root.innerWidth || 1280;
           const vh = root.innerHeight || 720;
