@@ -331,7 +331,7 @@
       }
 
       if (this.leftCliffEl) {
-        const lcw = Math.round(dims.width * 0.92);
+        const lcw = Math.round(dims.width * 1.45);
         this.leftCliffEl.style.setProperty('--dc-left-cliff-width', `${lcw}px`);
         const leftCliffY = Math.round(vh * 0.34);
         this.leftCliffEl.style.transform = `translate3d(0px, ${leftCliffY}px, 0)`;
@@ -341,10 +341,12 @@
     getLeftCliffPerch() {
       const vh = root.innerHeight || 720;
       const dims = this.getStageDimensions();
-      const lcw = Math.round(dims.width * 0.92);
+      const lcw = Math.round(dims.width * 1.45);
+      const cliffHeight = Math.round(lcw * (185 / 300));
       const leftCliffY = Math.round(vh * 0.34);
-      const dragonX = Math.max(8, Math.round((lcw - dims.width) * 0.4));
-      const dragonY = Math.max(12, Math.round(leftCliffY - dims.height * 0.92));
+      const rockCenterX = Math.round(lcw * 0.45);
+      const dragonX = Math.max(8, Math.round(rockCenterX - dims.width * 0.5));
+      const dragonY = Math.max(12, Math.round(leftCliffY + cliffHeight * 0.06 - dims.height * 0.90));
       return { x: dragonX, y: dragonY };
     }
 
