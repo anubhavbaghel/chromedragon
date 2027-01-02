@@ -285,7 +285,9 @@
         }
       });
 
-      const FLARE_CHAIN = ['stretch', 'wing_flare', 'wing_flare', 'fly_15', 'wing_flare', 'idle_00'];
+      const FLARE_CHAIN = [
+        'flare_00', 'flare_01', 'flare_02', 'flare_03', 'flare_04', 'flare_05'
+      ];
 
       this.registerAnimation({
         id: 'wing-flare',
@@ -293,17 +295,19 @@
         channel: 'action',
         cssClass: 'dc-anim-wing-flare',
         targets: ['dragon-sprite-rig'],
-        durationMs: 1200,
+        durationMs: 1140,
         loop: false,
         onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            const idx = Math.min(FLARE_CHAIN.length - 1, Math.floor(elapsed / 200));
+            const idx = Math.min(FLARE_CHAIN.length - 1, Math.floor(elapsed / 190));
             renderer.setPose(FLARE_CHAIN[idx]);
           }
         }
       });
 
-      const STRETCH_CHAIN = ['sleep_05', 'stretch', 'stretch', 'stretch', 'sit_03', 'sit_01', 'idle_00'];
+      const STRETCH_CHAIN = [
+        'stretch_00', 'stretch_01', 'stretch_02', 'stretch_03', 'stretch_04', 'stretch_05'
+      ];
 
       this.registerAnimation({
         id: 'wake-stretch',
@@ -311,7 +315,7 @@
         channel: 'action',
         cssClass: null,
         targets: ['dragon-sprite-rig'],
-        durationMs: 1400,
+        durationMs: 1200,
         loop: false,
         onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
