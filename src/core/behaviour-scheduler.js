@@ -68,9 +68,10 @@
    * internal energy & irritation drives, and bell-curve dwell timing.
    */
   class BehaviourScheduler {
-    constructor(animationController, movementEngine = null) {
+    constructor(animationController, movementEngine = null, terrainEngine = null) {
       this.animationController = animationController;
       this.movementEngine = movementEngine;
+      this.terrainEngine = terrainEngine;
 
       this.state = 'idle';
       this.energy = 80;      // 0..100
@@ -263,6 +264,26 @@
         if (this.movementEngine) this.movementEngine.stopMoving();
         this.animationController.stopChannel('locomotion');
         this.animationController.play('fire-roar');
+
+        // Scorch grass in front of Tairn's snout after brief ignition delay
+        if (this.terrainEngine && this.movementEngine) {
+          const facingLeft =
+            this.movementEngine.renderer &&
+            this.movementEngine.renderer.facing === 'left';
+          const dims =
+            typeof this.movementEngine.renderer.getStageDimensions === 'function'
+              ? this.movementEngine.renderer.getStageDimensions()
+              : { width: 220 };
+          const flameX = facingLeft
+            ? this.movementEngine.x - 40
+            : this.movementEngine.x + dims.width + 40;
+          root.setTimeout(() => {
+            if (this.terrainEngine) {
+              this.terrainEngine.scorchAt(flameX, 125);
+            }
+          }, 260);
+        }
+
         this._stateTimerId = root.setTimeout(() => {
           if (this._running && this.state === 'roar') {
             this.setState('idle');

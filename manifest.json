@@ -24,6 +24,7 @@
         "src/core/sprite-dragon-renderer.js",
         "src/core/animation-controller.js",
         "src/core/movement-engine.js",
+        "src/core/terrain-engine.js",
         "src/core/interaction-controller.js",
         "src/core/behaviour-scheduler.js",
         "src/content/content-script.js"

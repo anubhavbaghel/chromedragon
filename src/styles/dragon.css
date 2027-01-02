@@ -49,6 +49,18 @@
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
 }
 
+.dc-terrain-canvas {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 66px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 0;
+}
+
 #dragon-svg {
   display: block;
   width: 100%;

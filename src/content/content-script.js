@@ -25,7 +25,12 @@
       const registry = new ns.AnimationRegistry();
       const animationController = new ns.AnimationController(renderer, registry);
       const movementEngine = new ns.MovementEngine(renderer, animationController);
-      const behaviourScheduler = new ns.BehaviourScheduler(animationController, movementEngine);
+      const terrainEngine = new ns.TerrainEngine(renderer, animationController);
+      const behaviourScheduler = new ns.BehaviourScheduler(
+        animationController,
+        movementEngine,
+        terrainEngine
+      );
       const interactionController = new ns.InteractionController(
         renderer,
         animationController,
@@ -33,6 +38,7 @@
         behaviourScheduler
       );
 
+      terrainEngine.mount();
       movementEngine.start();
       interactionController.attach();
       behaviourScheduler.startIdle(true);
@@ -43,12 +49,14 @@
         registry,
         animationController,
         movementEngine,
+        terrainEngine,
         interactionController,
         behaviourScheduler,
         destroy() {
           behaviourScheduler.destroy();
           interactionController.destroy();
           movementEngine.destroy();
+          terrainEngine.destroy();
           animationController.destroy();
           renderer.destroy();
           root.__dragonCompanionInitialized = false;

@@ -8,6 +8,7 @@
     SpriteDragonRenderer,
     AnimationController,
     MovementEngine,
+    TerrainEngine,
     InteractionController,
     BehaviourScheduler
   } = window.DragonCompanion;
@@ -38,9 +39,11 @@
     const registry = new AnimationRegistry();
     let controller = new AnimationController(renderer, registry);
     let movement = new MovementEngine(renderer, controller);
-    let scheduler = new BehaviourScheduler(controller, movement);
+    let terrain = new TerrainEngine(renderer, controller);
+    let scheduler = new BehaviourScheduler(controller, movement, terrain);
     let interaction = new InteractionController(renderer, controller, movement, scheduler);
 
+    terrain.mount();
     movement.start();
     interaction.attach();
     scheduler.startIdle(true);
@@ -51,6 +54,7 @@
       scheduler.destroy();
       interaction.destroy();
       movement.destroy();
+      terrain.destroy();
       controller.destroy();
       renderer.destroy();
 
@@ -61,8 +65,10 @@
       await renderer.mount();
       controller = new AnimationController(renderer, registry);
       movement = new MovementEngine(renderer, controller);
-      scheduler = new BehaviourScheduler(controller, movement);
+      terrain = new TerrainEngine(renderer, controller);
+      scheduler = new BehaviourScheduler(controller, movement, terrain);
       interaction = new InteractionController(renderer, controller, movement, scheduler);
+      terrain.mount();
       movement.start();
       interaction.attach();
       scheduler.startIdle(autonomousChk.checked);
