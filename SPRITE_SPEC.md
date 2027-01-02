@@ -1,96 +1,63 @@
-# Tairn (*Fourth Wing*) — Master Sprite Brief & Continuity Spec
+# Tairn (*Fourth Wing*) — Lead Pixel Animation Artist Brief
 
-> **Purpose:** Complete, self-contained specification and direction brief to hand off (alongside the Master Reference Image) so all remaining 2D pixel-art animations are generated with 100% character continuity.
-
----
-
-## 1. Master Reference Review & Lock
-
-**Master Reference Image:** `src/assets/sprites/tairn_idle.png` (or `tairn_pixel_concept_1798183239970.jpg`)
-
-### Review of Current Master
-- **Keep as-is (Strong):** Obsidian-black/charcoal scale clusters, segmented charcoal underbelly armor, fierce angular brow with glowing amber-gold slit eye, swept-back twin horns + cheek spurs, battle-notched scarred bat wings, and the spiked **Morningstartail** mace.
-- **Enhancement Rule for New Frames:** Do **not** bake a grey ground shadow under the paws in new frames (especially airborne, perched, and roaring poses)—shadows will be handled dynamically by the renderer so Tairn looks clean on both dark and light websites.
+> **Role:** Act as Lead 2D Pixel Animation Artist & Character Animator.  
+> **Goal:** Bring **Tairn** (from *Fourth Wing*) to life inside a Chrome browser extension as a living, expressive, battle-hardened black dragon. You have full creative freedom over frame counts, anticipation, follow-through, and timing—as long as **character continuity** and the **technical sprite-sheet contract** below are strictly maintained.
 
 ---
 
-## 2. Character Continuity Lock (Non-Negotiable)
+## 1. Master Reference & Continuity Lock
 
-- **Art Style:** Crisp 64-bit dark-fantasy 2D pixel art; sharp pixel clusters and clean `1px` dark outlines (`#090b0f`). Zero painterly blur, zero anti-aliased haze, zero text/labels/grid lines.
-- **Palette Lock:**
-  - Primary scales: `#14171f` (obsidian) & `#222734` (charcoal highlight)
-  - Ridge/bone highlights: `#353d4f` / `#485166`
+**Attach Master Reference:** `src/assets/sprites/tairn_idle.png` (and `src/assets/sprites/walk/tairn_walk_00.png` as stride reference).
+
+### Non-Negotiable Visual Identity
+- **Style:** Crisp 64-bit dark-fantasy 2D pixel art; sharp pixel clusters, clean `1px` dark outlines (`#090b0f`). No blurry gradients, no anti-aliased haze, no text/labels/grid lines.
+- **Palette:**
+  - Scales: `#14171f` (obsidian) & `#222734` (charcoal highlight), `#353d4f` / `#485166` ridges
   - Underbelly armor: `#2b313e` / `#485060`
-  - Wing membranes: `#191d27` / `#232938` with subtle X-scars and notched trailing edges
+  - Wings: `#191d27` / `#232938` with scarred X-marks and battle-notched trailing edges
   - Horns, talons & Morningstartail spikes: `#7a8396`
   - Eye: `#f59e0b` (amber-gold) with `#fde68a` glint and `#07090c` vertical slit pupil
-- **Facing:** All frames **right-facing side profile** (left-facing is mirrored in code via `scaleX(-1)`).
-- **Canvas & Alignment:**
-  - Uniform cell size: **`360×280` px** per frame.
-  - Grounded poses: feet planted on baseline **`y = 268`** (`~95.7%` from top of cell).
-  - Airborne poses: centered vertically in the `360×280` cell.
-  - Output format: Single master sprite-sheet PNG (or per-animation grid PNGs) on a transparent background (or flat `#e5e7eb` for clean keying) + a JSON manifest (`{ animationId: { row, frames, fps, loop } }`).
+- **Anatomy Lock:** Keep Tairn's exact proportions—heavy angular brow, swept-back twin horns + cheek spurs, massive scarred bat wings, segmented throat/chest plates, and long spiked tail ending in a heavy **Morningstartail** spiked mace.
+- **Shadow Rule:** Do **not** bake a grey ground shadow under paws in new frames (shadows are rendered dynamically so airborne, perched, and roaring poses look clean on any webpage).
 
 ---
 
-## 3. Complete 14-Animation Roster (Book-Accurate Tairn)
+## 2. Technical Output Contract
 
-### Already Completed
-- **`walk` (12 frames — Done):** `src/assets/sprites/walk/tairn_walk_00.png` .. `tairn_walk_11.png` (4×3 quadruped stride).
+- **Facing:** All frames **right-facing side profile** (left-facing is mirrored in code).
+- **Cell Size:** Uniform **`360×280` px** per frame.
+- **Baseline Alignment:**
+  - Grounded / perched poses: feet planted on baseline **`y = 268`**.
+  - Airborne poses: centered vertically inside the `360×280` cell.
+  - Effects (fire, smoke, tail whip arc): must stay **fully inside** the `360×280` cell with zero edge clipping.
+- **Deliverable:** Clean transparent PNG sprite sheet(s) (or single atlas) + a JSON manifest mapping each animation ID to `{ frames, fps, loop, row/files }`.
 
-### Remaining Animations to Generate (13 Sequences)
+---
 
-1. **`idle` (6 frames, loop, 6 fps)**
-   - Subtle chest/ribcage rise & fall, slight wing-tip settle, minimal tail tip sway.
-   - *(Note: Eye blinking can use a closed-eye frame or our existing CSS eyelid mask.)*
+## 3. Required Behaviours & Creative Direction
 
-2. **`smoke_snort` (5 frames, one-shot, 10 fps)** — *Tairn exasperation/amusement*
-   - Frame 1: Slight head pull-back, brow furrowed.
-   - Frame 2–4: Sharp nostril flare releasing curling dark-grey smoke & tiny amber sparks.
-   - Frame 5: Smoke dissipating, return to neutral `idle`.
+*(You decide the exact frame count, pacing, anticipation, and follow-through needed for silky, weighty animation.)*
 
-3. **`fly` (12 frames, loop, 8–10 fps)** — *Airborne wingbeat*
-   - Frames 1–2: Peak upstroke → wrists begin driving down.
-   - Frames 3–4: 45° upper-mid → level horizontal glide.
-   - Frames 5–6: 45° lower-mid → deep power downstroke beneath body (body lifted).
-   - Frames 7–8: Wingtip curl → recovery fold (wrists tucking to cut drag).
-   - Frames 9–12: Mid-recovery → upper-recovery → unfurl → pre-peak into Frame 1.
-   - Legs tucked neatly underneath; Morningstartail streaming behind.
+### Grounded & Ambient
+- **`idle`** *(loop)* — Heavy, poised breathing; subtle wing settle and Morningstartail balance. Should feel like a massive, alert apex predator resting in the corner of the screen.
+- **`smoke_snort`** *(one-shot)* — Pure Tairn exasperation/dry amusement: a sharp nostril flare puffing dark smoke and tiny amber sparks without unleashing full fire.
+- **`walk`** *(loop — **12 frames already complete** in `src/assets/sprites/walk/`)* — Heavy quadruped stride.
 
-4. **`dive_swoop` (4 frames, loop/hold, 8 fps)** — *Aerial bank/dive*
-   - Body angled ~30° downward, wings swept sharply back in a high-speed tuck, Morningstartail trailing straight.
+### Aerial & Transitions
+- **`takeoff`** *(one-shot)* — Weighty crouch-coil and explosive wing-snap launch from ground (`y = 268`) into flight.
+- **`fly`** *(loop)* — Powerful, fluid wingbeat cycle with legs tucked and Morningstartail streaming behind. Make the downstroke feel heavy and airborne.
+- **`dive_swoop`** *(loop/hold)* — Angled downward aerial bank/dive with wings swept back before flaring to land.
+- **`land`** *(one-shot)* — Dramatic air-brake wing flare, talons reaching down, heavy knee-absorbing touchdown onto `y = 268`.
 
-5. **`takeoff` (5 frames, one-shot, 12 fps)**
-   - Frame 1–2: Deep crouch-coil, wings pulled forward/down.
-   - Frame 3–5: Explosive hind-leg push-off, wings snapping upward into airborne `fly`.
+### Rest & Recovery
+- **`sleep`** *(loop)* — Curled up with eyes closed, scarred wings draped over back, Morningstartail wrapped protectively, slow deep breathing.
+- **`wake_stretch`** *(one-shot)* — Natural transition out of `sleep`: stretching forepaws forward, arching back, unfurling wings before settling into `idle`.
 
-6. **`land` (5 frames, one-shot, 12 fps)**
-   - Frame 1–2: Wings flared wide forward as air-brakes, talons reaching down.
-   - Frame 3–5: Talons touch `y = 268` baseline, knees absorb weight, wings fold back to `idle`.
+### Webpage Perching (DOM Elements)
+- **`perch`** *(loop)* — Upright, balanced stance gripping a horizontal webpage ledge/header at `y = 268`, wings tucked tight, Morningstartail hanging/swaying behind.
+- **`crouch_peer`** *(loop)* — Low predator crouch from `perch`, peering curiously/narrow-eyed down at the cursor or page content below.
 
-7. **`sleep` (4 frames, loop, 3 fps)**
-   - Curled comfortably on ground (`y = 268`), eyes closed, head near front paws, wings draped over back, Morningstartail wrapped around body; gentle 2px slow breathing rise/fall.
-
-8. **`wake_stretch` (5 frames, one-shot, 8 fps)**
-   - Transition from `sleep` → front paws extending forward, back arching low, wings stretching high upward → settling into `idle`.
-
-9. **`perch` (4 frames, loop, 5 fps)** — *For landing on DOM headings/cards*
-   - Upright alert stance with talons gripping a horizontal ledge at `y = 268`, wings tucked tight, Morningstartail hanging/swaying slightly below/behind.
-
-10. **`crouch_peer` (4 frames, loop, 6 fps)** — *Watching cursor/webpage below*
-    - Low predator crouch from `perch`, neck extended slightly downward, amber eyes narrowed, watching below.
-
-11. **`fire_roar` (7 frames, one-shot, 12 fps)**
-    - Frame 1–2: Head reared back, throat glowing amber, jaws cracking open.
-    - Frame 3–5: Full roaring flame jet extending right (**contained fully inside the `360×280` cell—no right-edge clipping!**), wings flared aggressively.
-    - Frame 6–7: Flame tapering to embers/smoke, jaws closing back to `idle`.
-
-12. **`tail_whip` (6 frames, one-shot, 14 fps)** — *Morningstartail signature attack*
-    - Frame 1–2: Weight shifts forward, Morningstartail coils back tight.
-    - Frame 3–4: Fast horizontal/diagonal whip-arc forward/downward with the spiked mace (subtle pixel motion-blur arc).
-    - Frame 5–6: Follow-through slam & recoil back to `idle`.
-
-13. **`wing_flare` (5 frames, one-shot, 10 fps)** — *Dominance / irritation mantle*
-    - Frame 1: Head lowers, brow narrows.
-    - Frame 2–4: Both scarred wings snap wide open to maximum span, chest puffed.
-    - Frame 5: Controlled fold back to `idle`.
+### Mood & Combat (Tairn Personality)
+- **`fire_roar`** *(one-shot)* — Fierce open-jaw roar unleashing a bright amber-orange flame jet + flared wings (flame contained cleanly inside the `360×280` cell).
+- **`tail_whip`** *(one-shot)* — Tairn's signature **Morningstartail** warning strike: coiled anticipation, fast spiked-mace whip arc, heavy follow-through.
+- **`wing_flare`** *(one-shot)* — Dominance/irritation mantle: lowered horned brow and scarred wings snapping wide to maximum span.
