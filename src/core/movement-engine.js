@@ -15,13 +15,12 @@
       this.animationController = animationController;
       this.terrainEngine = terrainEngine;
 
-      this.mode = 'idle'; // 'idle' | 'walk' | 'leap' | 'fly' | 'land' | 'drag'
+      this.mode = 'idle'; // 'idle' | 'leap' | 'fly' | 'land' | 'drag'
       this.flightStyle = 'cruise'; // 'climb' | 'soar' | 'cruise' | 'dive'
       this.x = 0;
       this.y = 0;
       this.targetX = 0;
       this.targetY = 0;
-      this.walkSpeed = 68;
       this.landSpeed = 165;
 
       // Parabolic leap state
@@ -92,16 +91,6 @@
       }
       // Webpage floor when away from cliff
       return Math.max(b.minY, b.vh - b.dims.height - 10);
-    }
-
-    walkTo(targetX, onArrive = null) {
-      const b = this._getBounds();
-      this.targetX = Math.max(b.minX, Math.min(b.maxX, targetX));
-      this.targetY = b.groundY;
-      this.mode = 'walk';
-      this._onArriveCallback = onArrive;
-      this._setPitch(0);
-      this._updateFacing(this.targetX - this.x);
     }
 
     jumpTo(targetX, onArrive = null) {
@@ -209,7 +198,7 @@
     clampToViewport() {
       const b = this._getBounds();
       this.x = Math.max(b.minX, Math.min(b.maxX, this.x));
-      if (this.mode === 'idle' || this.mode === 'walk' || this.mode === 'leap') {
+      if (this.mode === 'idle' || this.mode === 'leap') {
         this.y = b.groundY;
       } else {
         this.y = Math.max(b.minY, Math.min(b.groundY, this.y));
@@ -235,23 +224,6 @@
       }
 
       const b = this._getBounds();
-      if (this.mode === 'walk') {
-        this.y = this.getGroundYAt(this.x);
-        const dx = this.targetX - this.x;
-        const step = this.walkSpeed * dt;
-        if (Math.abs(dx) <= step) {
-          this.x = this.targetX;
-          this.y = this.getGroundYAt(this.x);
-          this._applyPosition();
-          this._finishMotion();
-        } else {
-          this.x += Math.sign(dx) * step;
-          this.y = this.getGroundYAt(this.x);
-          this._updateFacing(dx);
-          this._applyPosition();
-        }
-        return;
-      }
 
       if (this.mode === 'leap') {
         this._leapElapsed += dt;

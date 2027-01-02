@@ -173,10 +173,6 @@
       scheduler.setState('leap');
       refreshStatus();
     });
-    document.getElementById('btn-state-walk').addEventListener('click', () => {
-      scheduler.setState('walk');
-      refreshStatus();
-    });
     document.getElementById('btn-state-fly').addEventListener('click', () => {
       scheduler.setState('fly');
       refreshStatus();

@@ -26,10 +26,6 @@
       { state: 'idle', weight: 80 },
       { state: 'sit', weight: 20 }
     ],
-    walk: [
-      { state: 'idle', weight: 75 },
-      { state: 'fly', weight: 25, minEnergy: 45 }
-    ],
     fly: [
       { state: 'idle', weight: 100 }
     ],
@@ -154,23 +150,6 @@
           const targetX = Math.random() * Math.max(200, vw - 280) + 20;
           this.movementEngine.jumpTo(targetX, () => {
             if (this._running && this.state === 'leap') {
-              this._transitionNext();
-            }
-          });
-        }
-        return;
-      }
-
-      if (nextState === 'walk') {
-        this._clearAmbientTimers();
-        this._adjustEnergy(-10);
-        this.animationController.stopChannel('action');
-        this.animationController.play('walk-cycle');
-        if (this.movementEngine) {
-          const vw = root.innerWidth || 1280;
-          const targetX = Math.random() * Math.max(200, vw - 280) + 20;
-          this.movementEngine.walkTo(targetX, () => {
-            if (this._running && this.state === 'walk') {
               this._transitionNext();
             }
           });

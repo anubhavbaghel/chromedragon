@@ -122,27 +122,6 @@
         loop: false
       });
 
-      const WALK_FRAMES = [
-        'walk_00', 'walk_01', 'walk_02', 'walk_03',
-        'walk_04', 'walk_05', 'walk_06', 'walk_07',
-        'walk_08', 'walk_09', 'walk_10', 'walk_11'
-      ];
-
-      this.registerAnimation({
-        id: 'walk-cycle',
-        label: 'Walk Cycle',
-        channel: 'locomotion',
-        cssClass: 'dc-anim-walk',
-        targets: ['dragon-sprite-rig'],
-        durationMs: 1080,
-        loop: true,
-        onFrame: (_dt, now, renderer) => {
-          if (typeof renderer.setPose === 'function') {
-            renderer.setPose(WALK_FRAMES[Math.floor(now / 90) % WALK_FRAMES.length]);
-          }
-        }
-      });
-
       const FLY_LOOP = [
         'fly_up', 'fly_mid', 'fly_04', 'fly_05',
         'fly_06', 'fly_down', 'fly_05', 'fly_04', 'fly_mid'

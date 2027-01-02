@@ -45,7 +45,6 @@
         "src/assets/sprites/flare/*.png",
         "src/assets/sprites/roar/*.png",
         "src/assets/sprites/leap/*.png",
-        "src/assets/sprites/walk/*.png",
         "src/assets/sprites/fly/*.png",
         "src/assets/sprites/props/*.png",
         "src/styles/dragon.css"
