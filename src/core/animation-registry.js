@@ -50,7 +50,10 @@
     }
 
     _registerDefaults() {
-      const IDLE_FRAMES = ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'];
+      const IDLE_FRAMES = [
+        'idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04',
+        'idle_05', 'idle_04', 'idle_03', 'idle_02', 'idle_01'
+      ];
 
       this.registerAnimation({
         id: 'idle-breathe',
@@ -58,12 +61,12 @@
         channel: 'breathing',
         cssClass: 'dc-anim-breathe',
         targets: ['dragon-torso', 'dragon-neck-head', 'dragon-shadow'],
-        durationMs: 2400,
+        durationMs: 2800,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
             if (renderer.currentPose === 'idle' || renderer.currentPose.startsWith('idle_')) {
-              renderer.setPose(IDLE_FRAMES[Math.floor(now / 380) % IDLE_FRAMES.length]);
+              renderer.setPose(IDLE_FRAMES[Math.floor(now / 280) % IDLE_FRAMES.length]);
             }
           }
         }
@@ -195,6 +198,10 @@
         }
       });
 
+      const ROAR_CHAIN = [
+        'snort_01', 'snort_02', 'roar', 'roar', 'roar', 'roar', 'snort_03', 'snort_04'
+      ];
+
       this.registerAnimation({
         id: 'fire-roar',
         label: 'Fire Roar',
@@ -203,9 +210,10 @@
         targets: ['dragon-sprite-rig'],
         durationMs: 1600,
         loop: false,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('roar');
+            const idx = Math.min(ROAR_CHAIN.length - 1, Math.floor(elapsed / 200));
+            renderer.setPose(ROAR_CHAIN[idx]);
           }
         }
       });
@@ -235,12 +243,15 @@
         targets: ['dragon-sprite-rig'],
         durationMs: 1080,
         loop: false,
-        onFrame: (_dt, now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose(SNORT_FRAMES[Math.floor(now / 180) % SNORT_FRAMES.length]);
+            const idx = Math.min(SNORT_FRAMES.length - 1, Math.floor(elapsed / 180));
+            renderer.setPose(SNORT_FRAMES[idx]);
           }
         }
       });
+
+      const WHIP_CHAIN = ['idle_00', 'stretch', 'tail_whip', 'tail_whip', 'snort_00', 'idle_00'];
 
       this.registerAnimation({
         id: 'tail-whip',
@@ -248,14 +259,17 @@
         channel: 'action',
         cssClass: 'dc-anim-tail-whip',
         targets: ['dragon-sprite-rig'],
-        durationMs: 950,
+        durationMs: 960,
         loop: false,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('tail_whip');
+            const idx = Math.min(WHIP_CHAIN.length - 1, Math.floor(elapsed / 160));
+            renderer.setPose(WHIP_CHAIN[idx]);
           }
         }
       });
+
+      const FLARE_CHAIN = ['stretch', 'wing_flare', 'wing_flare', 'fly_15', 'wing_flare', 'idle_00'];
 
       this.registerAnimation({
         id: 'wing-flare',
@@ -263,14 +277,17 @@
         channel: 'action',
         cssClass: 'dc-anim-wing-flare',
         targets: ['dragon-sprite-rig'],
-        durationMs: 1300,
+        durationMs: 1200,
         loop: false,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('wing_flare');
+            const idx = Math.min(FLARE_CHAIN.length - 1, Math.floor(elapsed / 200));
+            renderer.setPose(FLARE_CHAIN[idx]);
           }
         }
       });
+
+      const STRETCH_CHAIN = ['sleep', 'stretch', 'stretch', 'stretch', 'sit', 'idle_00'];
 
       this.registerAnimation({
         id: 'wake-stretch',
@@ -278,11 +295,12 @@
         channel: 'action',
         cssClass: null,
         targets: ['dragon-sprite-rig'],
-        durationMs: 1400,
+        durationMs: 1320,
         loop: false,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('stretch');
+            const idx = Math.min(STRETCH_CHAIN.length - 1, Math.floor(elapsed / 220));
+            renderer.setPose(STRETCH_CHAIN[idx]);
           }
         }
       });

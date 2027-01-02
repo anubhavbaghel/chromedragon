@@ -73,6 +73,7 @@
         stage.classList.add(anim.cssClass);
       }
 
+      anim._startedAt = performance.now();
       this._activeByChannel.set(anim.channel, anim);
 
       if (!anim.loop && anim.durationMs) {
@@ -190,7 +191,8 @@
 
         for (const anim of this._activeByChannel.values()) {
           if (anim.onFrame) {
-            anim.onFrame(dt, now, this.renderer);
+            const elapsed = Math.max(0, now - (anim._startedAt || now));
+            anim.onFrame(dt, now, this.renderer, elapsed);
           }
         }
 
