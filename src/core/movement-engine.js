@@ -89,8 +89,8 @@
       if (x >= b.homeX - 50) {
         return b.groundY; // Cliff summit
       }
-      // Webpage floor when away from cliff
-      return Math.max(b.minY, b.vh - b.dims.height - 10);
+      // Webpage floor when away from cliff (offset 4% transparent bottom padding so feet/tail sit flush)
+      return Math.max(b.minY, b.vh - Math.round(b.dims.height * 0.96));
     }
 
     jumpTo(targetX, onArrive = null) {
@@ -230,7 +230,7 @@
           this.y = this.getGroundYAt(this.x);
         }
       } else {
-        this.y = Math.max(b.minY, Math.min(b.vh - b.dims.height - 10, this.y));
+        this.y = Math.max(b.minY, Math.min(b.vh - Math.round(b.dims.height * 0.96), this.y));
       }
       this._applyPosition();
     }
