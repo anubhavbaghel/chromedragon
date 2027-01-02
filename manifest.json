@@ -39,6 +39,8 @@
         "src/assets/sprites/*.png",
         "src/assets/sprites/idle/*.png",
         "src/assets/sprites/snort/*.png",
+        "src/assets/sprites/sit/*.png",
+        "src/assets/sprites/sleep/*.png",
         "src/assets/sprites/walk/*.png",
         "src/assets/sprites/fly/*.png",
         "src/assets/sprites/props/*.png",

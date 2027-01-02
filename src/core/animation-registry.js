@@ -183,17 +183,25 @@
         loop: true
       });
 
+      const SLEEP_INTRO = ['sleep_00', 'sleep_01', 'sleep_02'];
+      const SLEEP_LOOP = ['sleep_03', 'sleep_04', 'sleep_05', 'sleep_06', 'sleep_05', 'sleep_04'];
+
       this.registerAnimation({
         id: 'sleep-rest',
         label: 'Sleep',
         channel: 'locomotion',
         cssClass: 'dc-anim-sleep',
         targets: ['dragon-sprite-rig'],
-        durationMs: 5000,
+        durationMs: 2520,
         loop: true,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('sleep');
+            if (elapsed < 660) {
+              renderer.setPose(SLEEP_INTRO[Math.floor(elapsed / 220)]);
+            } else {
+              const loopElapsed = elapsed - 660;
+              renderer.setPose(SLEEP_LOOP[Math.floor(loopElapsed / 420) % SLEEP_LOOP.length]);
+            }
           }
         }
       });
@@ -218,17 +226,25 @@
         }
       });
 
+      const SIT_INTRO = ['sit_00', 'sit_01', 'sit_02'];
+      const SIT_LOOP = ['sit_03', 'sit_04'];
+
       this.registerAnimation({
         id: 'sit-alert',
         label: 'Sit Alert',
         channel: 'locomotion',
         cssClass: 'dc-anim-breathe',
         targets: ['dragon-sprite-rig'],
-        durationMs: 3600,
+        durationMs: 1100,
         loop: true,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('sit');
+            if (elapsed < 540) {
+              renderer.setPose(SIT_INTRO[Math.floor(elapsed / 180)]);
+            } else {
+              const loopElapsed = elapsed - 540;
+              renderer.setPose(SIT_LOOP[Math.floor(loopElapsed / 550) % SIT_LOOP.length]);
+            }
           }
         }
       });
@@ -287,7 +303,7 @@
         }
       });
 
-      const STRETCH_CHAIN = ['sleep', 'stretch', 'stretch', 'stretch', 'sit', 'idle_00'];
+      const STRETCH_CHAIN = ['sleep_05', 'stretch', 'stretch', 'stretch', 'sit_03', 'sit_01', 'idle_00'];
 
       this.registerAnimation({
         id: 'wake-stretch',
@@ -295,11 +311,11 @@
         channel: 'action',
         cssClass: null,
         targets: ['dragon-sprite-rig'],
-        durationMs: 1320,
+        durationMs: 1400,
         loop: false,
         onFrame: (_dt, _now, renderer, elapsed = 0) => {
           if (typeof renderer.setPose === 'function') {
-            const idx = Math.min(STRETCH_CHAIN.length - 1, Math.floor(elapsed / 220));
+            const idx = Math.min(STRETCH_CHAIN.length - 1, Math.floor(elapsed / 200));
             renderer.setPose(STRETCH_CHAIN[idx]);
           }
         }
