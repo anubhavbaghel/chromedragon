@@ -251,6 +251,16 @@
           }
         }
       });
+
+      this.registerAnimation({
+        id: 'jump-leap',
+        label: 'Jump & Land',
+        channel: 'locomotion',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1200,
+        loop: true
+      });
     }
   }
 

@@ -26,7 +26,9 @@
     snort: 'src/assets/sprites/tairn_snort.png',
     tail_whip: 'src/assets/sprites/tairn_tail_whip.png',
     wing_flare: 'src/assets/sprites/tairn_wing_flare.png',
-    stretch: 'src/assets/sprites/tairn_stretch.png'
+    stretch: 'src/assets/sprites/tairn_stretch.png',
+    jump: 'src/assets/sprites/tairn_jump.png',
+    land: 'src/assets/sprites/tairn_land.png'
   };
 
   /**

@@ -13,7 +13,7 @@
       { state: 'snort', weight: 18 },
       { state: 'tail_whip', weight: 12, minEnergy: 35 },
       { state: 'wing_flare', weight: 10, minEnergy: 40 },
-      { state: 'walk', weight: 20, minEnergy: 30 },
+      { state: 'leap', weight: 20, minEnergy: 30 },
       { state: 'fly', weight: 14, minEnergy: 45 },
       { state: 'roar', weight: 4, minEnergy: 55 }
     ],
@@ -21,6 +21,10 @@
       { state: 'idle', weight: 40 },
       { state: 'sleep', weight: 38, maxEnergy: 65 },
       { state: 'snort', weight: 22 }
+    ],
+    leap: [
+      { state: 'idle', weight: 80 },
+      { state: 'sit', weight: 20 }
     ],
     walk: [
       { state: 'idle', weight: 75 },
@@ -134,6 +138,23 @@
         this._scheduleNextObserve();
         if (this._autonomous) {
           this._scheduleNextStateTransition();
+        }
+        return;
+      }
+
+      if (nextState === 'leap') {
+        this._clearAmbientTimers();
+        this._adjustEnergy(-12);
+        this.animationController.stopChannel('action');
+        this.animationController.play('jump-leap');
+        if (this.movementEngine) {
+          const vw = root.innerWidth || 1280;
+          const targetX = Math.random() * Math.max(200, vw - 280) + 20;
+          this.movementEngine.jumpTo(targetX, () => {
+            if (this._running && this.state === 'leap') {
+              this._transitionNext();
+            }
+          });
         }
         return;
       }

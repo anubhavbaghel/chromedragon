@@ -168,6 +168,10 @@
       scheduler.setState('wing_flare');
       refreshStatus();
     });
+    document.getElementById('btn-state-leap').addEventListener('click', () => {
+      scheduler.setState('leap');
+      refreshStatus();
+    });
     document.getElementById('btn-state-walk').addEventListener('click', () => {
       scheduler.setState('walk');
       refreshStatus();

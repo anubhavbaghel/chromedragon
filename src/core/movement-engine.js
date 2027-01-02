@@ -13,14 +13,20 @@
       this.renderer = renderer;
       this.animationController = animationController;
 
-      this.mode = 'idle'; // 'idle' | 'walk' | 'fly' | 'land' | 'drag'
+      this.mode = 'idle'; // 'idle' | 'walk' | 'leap' | 'fly' | 'land' | 'drag'
       this.x = 0;
       this.y = 0;
       this.targetX = 0;
       this.targetY = 0;
       this.walkSpeed = 68; // px/sec
       this.flySpeed = 165; // px/sec
-      this.landSpeed = 140; // px/sec
+      this.landSpeed = 150; // px/sec
+
+      this._leapStartX = 0;
+      this._leapStartY = 0;
+      this._leapElapsed = 0;
+      this._leapDuration = 0.95;
+      this._leapArcHeight = 120;
 
       this._unsubscribe = null;
       this._onResize = () => this.clampToViewport();
@@ -72,6 +78,21 @@
       this._updateFacing(this.targetX - this.x);
     }
 
+    jumpTo(targetX, onArrive = null) {
+      const b = this._getBounds();
+      this.targetX = Math.max(b.minX, Math.min(b.maxX, targetX));
+      this.targetY = b.groundY;
+      this._leapStartX = this.x;
+      this._leapStartY = b.groundY;
+      this._leapElapsed = 0;
+      const dist = Math.abs(this.targetX - this.x);
+      this._leapDuration = Math.max(0.75, Math.min(1.35, 0.65 + dist / 550));
+      this._leapArcHeight = Math.max(75, Math.min(170, 60 + dist * 0.18));
+      this.mode = 'leap';
+      this._onArriveCallback = onArrive;
+      this._updateFacing(this.targetX - this.x);
+    }
+
     flyTo(targetX, targetY, onArrive = null) {
       const b = this._getBounds();
       this.targetX = Math.max(b.minX, Math.min(b.maxX, targetX));
@@ -87,6 +108,9 @@
       this.targetY = b.groundY;
       this.mode = 'land';
       this._onArriveCallback = onArrive;
+      if (typeof this.renderer.setPose === 'function') {
+        this.renderer.setPose('land');
+      }
     }
 
     stopMoving() {
@@ -141,6 +165,27 @@
           this.x += Math.sign(dx) * step;
           this._updateFacing(dx);
           this._applyPosition();
+        }
+        return;
+      }
+
+      if (this.mode === 'leap') {
+        this._leapElapsed += dt;
+        const t = Math.min(1, this._leapElapsed / this._leapDuration);
+        this.x = this._leapStartX + (this.targetX - this._leapStartX) * t;
+        const arc = 4 * this._leapArcHeight * t * (1 - t);
+        this.y = Math.max(b.minY, b.groundY - arc);
+
+        if (typeof this.renderer.setPose === 'function') {
+          this.renderer.setPose(t < 0.55 ? 'jump' : 'land');
+        }
+
+        this._applyPosition();
+        if (t >= 1) {
+          this.x = this.targetX;
+          this.y = b.groundY;
+          this._applyPosition();
+          this._finishMotion();
         }
         return;
       }
