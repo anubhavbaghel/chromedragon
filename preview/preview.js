@@ -93,8 +93,10 @@
 
     function refreshStatus() {
       const active = controller.getActiveAnimations();
+      const mood = scheduler.getMoodSnapshot();
       statusLogEl.textContent =
-        `State: ${scheduler.state} | Mode: ${movement.mode} | Facing: ${renderer.facing || 'right'}\n` +
+        `State: ${mood.state} | Mode: ${movement.mode} | Facing: ${renderer.facing || 'right'}\n` +
+        `Energy: ${mood.energy}/100 | Irritation: ${mood.irritation}/100\n` +
         `Active: ${active.length ? active.join(', ') : '(none)'}\n` +
         `Reduced Motion: ${controller.isReducedMotion()} | Scale: ${renderer.scale}x`;
 

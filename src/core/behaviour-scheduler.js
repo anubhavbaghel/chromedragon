@@ -4,17 +4,57 @@
   const ns = (root.DragonCompanion = root.DragonCompanion || {});
 
   /**
-   * BehaviourScheduler runs Tairn's autonomous state machine:
-   * perched_idle <-> patrol_walk <-> flight -> land -> perched_idle -> sleep,
-   * plus randomized blinking, head observation, and interactive roar/drag hooks.
+   * Weighted Markov transitions per state.
+   * Each candidate is filtered by cooldowns, anti-repeat history, and energy bias.
+   */
+  const TRANSITIONS = {
+    idle: [
+      { state: 'walk', weight: 28, minEnergy: 25 },
+      { state: 'fly', weight: 24, minEnergy: 40 },
+      { state: 'wing_flap_idle', weight: 16, minEnergy: 30 },
+      { state: 'sleep', weight: 20, maxEnergy: 55 },
+      { state: 'roar', weight: 12, minEnergy: 50 }
+    ],
+    walk: [
+      { state: 'idle', weight: 75 },
+      { state: 'fly', weight: 25, minEnergy: 45 }
+    ],
+    fly: [
+      { state: 'idle', weight: 100 }
+    ],
+    wing_flap_idle: [
+      { state: 'idle', weight: 100 }
+    ],
+    sleep: [
+      { state: 'idle', weight: 100 }
+    ],
+    roar: [
+      { state: 'idle', weight: 100 }
+    ]
+  };
+
+  const COOLDOWNS_MS = {
+    sleep: 45000,
+    roar: 25000,
+    wing_flap_idle: 20000,
+    fly: 14000
+  };
+
+  /**
+   * BehaviourScheduler implements Tairn's Organic Behaviour Brain:
+   * weighted state transitions, anti-repeat history, per-behaviour cooldowns,
+   * internal energy & irritation drives, and bell-curve dwell timing.
    */
   class BehaviourScheduler {
     constructor(animationController, movementEngine = null) {
       this.animationController = animationController;
       this.movementEngine = movementEngine;
 
-      this.state = 'idle'; // 'idle' | 'walk' | 'fly' | 'sleep' | 'roar' | 'drag'
-      this._idleCycles = 0;
+      this.state = 'idle';
+      this.energy = 80;      // 0..100
+      this.irritation = 0;   // 0..100
+      this._history = [];
+      this._lastUsedAt = new Map();
       this._running = false;
       this._autonomous = true;
 
@@ -22,6 +62,7 @@
       this._doubleBlinkTimerId = null;
       this._observeTimerId = null;
       this._stateTimerId = null;
+      this._decayTimerId = null;
 
       this._onVisibilityChange = () => {
         if (!this._running) return;
@@ -30,6 +71,7 @@
         } else {
           this._scheduleNextBlink();
           this._scheduleNextObserve();
+          this._startMoodDecay();
           if (this._autonomous && this.state === 'idle') {
             this._scheduleNextStateTransition();
           }
@@ -38,20 +80,35 @@
       document.addEventListener('visibilitychange', this._onVisibilityChange);
     }
 
+    getMoodSnapshot() {
+      return {
+        state: this.state,
+        energy: Math.round(this.energy),
+        irritation: Math.round(this.irritation)
+      };
+    }
+
     startIdle(autonomous = true) {
       this._running = true;
       this._autonomous = autonomous;
+      this._startMoodDecay();
       this.setState('idle');
     }
 
     setState(nextState) {
       this._clearStateTimer();
       this.state = nextState;
+      this._lastUsedAt.set(nextState, Date.now());
+      if (nextState !== 'idle') {
+        this._history.push(nextState);
+        if (this._history.length > 3) this._history.shift();
+      }
 
       if (nextState === 'idle') {
         if (this.movementEngine) this.movementEngine.stopMoving();
         this.animationController.stopChannel('locomotion');
         this.animationController.stopChannel('action');
+        this.animationController.stopChannel('wings');
         this.animationController.play('idle-breathe');
         this.animationController.play('tail-sway');
         this.animationController.play('wing-idle');
@@ -65,6 +122,7 @@
 
       if (nextState === 'walk') {
         this._clearAmbientTimers();
+        this._adjustEnergy(-10);
         this.animationController.stopChannel('action');
         this.animationController.play('walk-cycle');
         if (this.movementEngine) {
@@ -72,7 +130,7 @@
           const targetX = Math.random() * Math.max(200, vw - 280) + 20;
           this.movementEngine.walkTo(targetX, () => {
             if (this._running && this.state === 'walk') {
-              this.setState('idle');
+              this._transitionNext();
             }
           });
         }
@@ -81,6 +139,7 @@
 
       if (nextState === 'fly') {
         this._clearAmbientTimers();
+        this._adjustEnergy(-18);
         this.animationController.stopChannel('action');
         this.animationController.play('fly-cycle');
         if (this.movementEngine) {
@@ -99,6 +158,19 @@
         return;
       }
 
+      if (nextState === 'wing_flap_idle') {
+        this._clearAmbientTimers();
+        this._adjustEnergy(-6);
+        if (this.movementEngine) this.movementEngine.stopMoving();
+        this.animationController.play('wing-flap');
+        this._stateTimerId = root.setTimeout(() => {
+          if (this._running && this.state === 'wing_flap_idle') {
+            this.setState('idle');
+          }
+        }, 1750);
+        return;
+      }
+
       if (nextState === 'sleep') {
         this._clearAmbientTimers();
         if (this.movementEngine) this.movementEngine.stopMoving();
@@ -106,18 +178,20 @@
         this.animationController.stopChannel('breathing');
         this.animationController.play('sleep-rest');
         if (this._autonomous) {
+          const napMs = this._bellRandom(12000, 22000);
           this._stateTimerId = root.setTimeout(() => {
             if (this._running && this.state === 'sleep') {
-              this._idleCycles = 0;
+              this._adjustEnergy(55);
               this.setState('idle');
             }
-          }, 16000);
+          }, napMs);
         }
         return;
       }
 
       if (nextState === 'roar') {
         this._clearAmbientTimers();
+        this._adjustEnergy(-12);
         if (this.movementEngine) this.movementEngine.stopMoving();
         this.animationController.stopChannel('locomotion');
         this.animationController.play('fire-roar');
@@ -136,10 +210,22 @@
 
     notifyUserClick() {
       if (this.state === 'sleep') {
-        this._idleCycles = 0;
+        this._adjustEnergy(20);
         this.setState('idle');
         return;
       }
+
+      this.irritation = Math.min(100, this.irritation + 24);
+      if (this.irritation >= 72) {
+        this.irritation = 25;
+        this.setState('roar');
+        return;
+      }
+      if (this.irritation >= 42) {
+        this.setState('wing_flap_idle');
+        return;
+      }
+
       this.animationController.play('eye-blink');
       this.animationController.play('head-observe');
     }
@@ -147,6 +233,7 @@
     notifyDragStart() {
       this._clearTimers();
       this.state = 'drag';
+      this.irritation = Math.min(100, this.irritation + 15);
       this.animationController.stopChannel('action');
       this.animationController.play('fly-cycle');
     }
@@ -164,29 +251,90 @@
       });
     }
 
+    _transitionNext() {
+      const next = this._pickWeightedNext(this.state);
+      this.setState(next);
+    }
+
+    _pickWeightedNext(fromState) {
+      const candidates = TRANSITIONS[fromState] || [{ state: 'idle', weight: 100 }];
+      const now = Date.now();
+      const lastTwo = this._history.slice(-2);
+
+      const eligible = [];
+      for (const item of candidates) {
+        if (item.minEnergy !== undefined && this.energy < item.minEnergy) continue;
+        if (item.maxEnergy !== undefined && this.energy > item.maxEnergy) continue;
+
+        const cd = COOLDOWNS_MS[item.state] || 0;
+        const lastAt = this._lastUsedAt.get(item.state) || 0;
+        if (cd > 0 && now - lastAt < cd) continue;
+
+        // Penalize repeating recent behaviours
+        let weight = item.weight;
+        if (lastTwo.includes(item.state)) {
+          weight *= 0.25;
+        }
+        // Energy bias
+        if (item.state === 'sleep' && this.energy < 35) {
+          weight *= 2.2;
+        }
+        if ((item.state === 'walk' || item.state === 'fly') && this.energy > 70) {
+          weight *= 1.3;
+        }
+
+        if (weight > 0) {
+          eligible.push({ state: item.state, weight });
+        }
+      }
+
+      if (eligible.length === 0) {
+        return 'idle';
+      }
+
+      const total = eligible.reduce((sum, c) => sum + c.weight, 0);
+      let roll = Math.random() * total;
+      for (const c of eligible) {
+        roll -= c.weight;
+        if (roll <= 0) return c.state;
+      }
+      return eligible[eligible.length - 1].state;
+    }
+
+    _bellRandom(minMs, maxMs) {
+      const t = (Math.random() + Math.random()) / 2;
+      return Math.round(minMs + t * (maxMs - minMs));
+    }
+
+    _adjustEnergy(delta) {
+      this.energy = Math.max(0, Math.min(100, this.energy + delta));
+    }
+
+    _startMoodDecay() {
+      if (this._decayTimerId) return;
+      this._decayTimerId = root.setInterval(() => {
+        if (!this._running || document.hidden) return;
+        this.irritation = Math.max(0, this.irritation - 4);
+        if (this.state === 'idle') {
+          this._adjustEnergy(1.5);
+        } else if (this.state === 'sleep') {
+          this._adjustEnergy(4);
+        }
+      }, 1500);
+    }
+
     _scheduleNextStateTransition() {
       this._clearStateTimer();
       if (!this._running || !this._autonomous || document.hidden) return;
 
-      const delayMs = 7500 + Math.floor(Math.random() * 6500);
+      const delayMs = this._bellRandom(5500, 15000);
       this._stateTimerId = root.setTimeout(() => {
         if (!this._running || !this._autonomous || document.hidden) return;
         if (this.animationController.isReducedMotion()) {
           this._scheduleNextStateTransition();
           return;
         }
-
-        this._idleCycles += 1;
-        const roll = Math.random();
-        if (this._idleCycles >= 4 && roll < 0.45) {
-          this.setState('sleep');
-        } else if (roll < 0.42) {
-          this.setState('walk');
-        } else if (roll < 0.78) {
-          this.setState('fly');
-        } else {
-          this.setState('roar');
-        }
+        this._transitionNext();
       }, delayMs);
     }
 
@@ -197,7 +345,7 @@
       }
       if (!this._running || document.hidden || this.state !== 'idle') return;
 
-      const delayMs = 6000 + Math.floor(Math.random() * 5000);
+      const delayMs = this._bellRandom(4500, 11000);
       this._observeTimerId = root.setTimeout(() => {
         if (!this._running || document.hidden || this.state !== 'idle') return;
         if (!this.animationController.isReducedMotion()) {
@@ -218,7 +366,7 @@
       }
       if (!this._running || document.hidden || this.state !== 'idle') return;
 
-      const delayMs = 2800 + Math.floor(Math.random() * 3400);
+      const delayMs = this._bellRandom(2400, 6400);
       this._blinkTimerId = root.setTimeout(() => {
         if (!this._running || document.hidden || this.state !== 'idle') return;
         if (!this.animationController.isReducedMotion()) {
@@ -260,6 +408,10 @@
     _clearTimers() {
       this._clearAmbientTimers();
       this._clearStateTimer();
+      if (this._decayTimerId) {
+        root.clearInterval(this._decayTimerId);
+        this._decayTimerId = null;
+      }
     }
 
     stop() {
