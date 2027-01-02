@@ -26,6 +26,8 @@
       this._onPointerMove = null;
       this._onPointerUp = null;
       this._onDblClick = null;
+      this._onLeftCliffClick = null;
+      this._onRightCliffClick = null;
     }
 
     setControllers(movementEngine, behaviourScheduler) {
@@ -104,6 +106,24 @@
       root.addEventListener('pointermove', this._onPointerMove, { passive: true });
       root.addEventListener('pointerup', this._onPointerUp, { passive: true });
       target.addEventListener('dblclick', this._onDblClick);
+
+      if (this.renderer.leftCliffEl) {
+        this._onLeftCliffClick = () => {
+          if (this.behaviourScheduler) {
+            this.behaviourScheduler.flyToCliff('left');
+          }
+        };
+        this.renderer.leftCliffEl.addEventListener('click', this._onLeftCliffClick);
+      }
+
+      if (this.renderer.cliffEl) {
+        this._onRightCliffClick = () => {
+          if (this.behaviourScheduler) {
+            this.behaviourScheduler.flyToCliff('right');
+          }
+        };
+        this.renderer.cliffEl.addEventListener('click', this._onRightCliffClick);
+      }
     }
 
     detach() {
@@ -111,6 +131,12 @@
       if (target && this._onPointerDown) {
         target.removeEventListener('pointerdown', this._onPointerDown);
         target.removeEventListener('dblclick', this._onDblClick);
+      }
+      if (this.renderer.leftCliffEl && this._onLeftCliffClick) {
+        this.renderer.leftCliffEl.removeEventListener('click', this._onLeftCliffClick);
+      }
+      if (this.renderer.cliffEl && this._onRightCliffClick) {
+        this.renderer.cliffEl.removeEventListener('click', this._onRightCliffClick);
       }
       if (this._onPointerMove) {
         root.removeEventListener('pointermove', this._onPointerMove);
@@ -122,6 +148,8 @@
       this._onPointerMove = null;
       this._onPointerUp = null;
       this._onDblClick = null;
+      this._onLeftCliffClick = null;
+      this._onRightCliffClick = null;
     }
 
     destroy() {

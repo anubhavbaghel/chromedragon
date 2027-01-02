@@ -35,7 +35,8 @@
   top: 0;
   width: var(--dc-cliff-width, 200px);
   height: auto;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 1;
   will-change: transform;
 }

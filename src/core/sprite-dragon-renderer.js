@@ -300,10 +300,10 @@
       const vw = root.innerWidth || 1280;
       const responsiveFactor = vw < 640 ? 0.72 : vw < 1024 ? 0.88 : 1;
       const dragonW = Math.round(this.baseWidth * responsiveFactor * this.scale);
-      const cw = Math.round(dragonW * 0.86);
-      const ch = Math.round(cw * (320 / 280));
-      // Distance from bottom of viewport up to the sheer cliff summit (~91% of cliff height)
-      return Math.round(ch * 0.91);
+      const cw = Math.round(dragonW * 1.18);
+      const ch = Math.round(cw * (240 / 280));
+      // Distance from bottom of viewport up to the wide right cliff summit
+      return Math.round(ch * 0.88);
     }
 
     resetCornerPosition() {
@@ -311,7 +311,7 @@
       const vh = root.innerHeight || 720;
       const dims = this.getStageDimensions();
       const lift = this.getCliffPerchLift();
-      const homeX = Math.max(16, vw - dims.width - 16);
+      const homeX = Math.max(16, vw - dims.width - 22);
       const homeY = Math.max(16, vh - dims.height - lift);
       this.setPosition(homeX, homeY);
       this._positionCliff(homeX, homeY, dims);
@@ -322,8 +322,8 @@
       const vh = root.innerHeight || 720;
 
       if (this.cliffEl) {
-        const cw = Math.round(dims.width * 0.86);
-        const ch = Math.round(cw * (320 / 280));
+        const cw = Math.round(dims.width * 1.18);
+        const ch = Math.round(cw * (240 / 280));
         this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
         const cliffX = Math.max(0, vw - cw);
         const cliffY = Math.max(0, vh - ch);
@@ -369,12 +369,12 @@
       const widthPx = Math.round(this.baseWidth * responsiveFactor * this.scale);
       this.stageEl.style.setProperty('--dc-width', `${widthPx}px`);
       if (this.cliffEl) {
-        const cw = Math.round(widthPx * 0.86);
+        const cw = Math.round(widthPx * 1.18);
         this.cliffEl.style.setProperty('--dc-cliff-width', `${cw}px`);
         const vh = root.innerHeight || 720;
         const dims = { width: widthPx, height: Math.round(widthPx * (280 / 360)) };
         const lift = this.getCliffPerchLift();
-        const homeX = Math.max(16, vw - dims.width - 16);
+        const homeX = Math.max(16, vw - dims.width - 22);
         const homeY = Math.max(16, vh - dims.height - lift);
         this._positionCliff(homeX, homeY, dims);
       }

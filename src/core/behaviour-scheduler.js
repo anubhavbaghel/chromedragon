@@ -282,6 +282,26 @@
       this.setState('roar');
     }
 
+    flyToCliff(side) {
+      if (!this.movementEngine) return;
+      this._clearTimers();
+      this._running = true;
+      this.state = 'fly';
+      this._adjustEnergy(-10);
+      this.animationController.stopChannel('action');
+      this.animationController.play('flight-choreography');
+
+      const onLand = () => {
+        if (this._running) this.setState('idle');
+      };
+
+      if (side === 'left') {
+        this.movementEngine.flyToLeftCliff(onLand);
+      } else {
+        this.movementEngine.returnToCliff(onLand);
+      }
+    }
+
     notifyUserClick() {
       if (this.state === 'sleep') {
         this._adjustEnergy(25);
