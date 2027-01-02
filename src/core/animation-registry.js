@@ -50,14 +50,23 @@
     }
 
     _registerDefaults() {
+      const IDLE_FRAMES = ['idle_00', 'idle_01', 'idle_02', 'idle_03', 'idle_04', 'idle_05'];
+
       this.registerAnimation({
         id: 'idle-breathe',
         label: 'Idle Breathing',
         channel: 'breathing',
         cssClass: 'dc-anim-breathe',
         targets: ['dragon-torso', 'dragon-neck-head', 'dragon-shadow'],
-        durationMs: 3600,
-        loop: true
+        durationMs: 2400,
+        loop: true,
+        onFrame: (_dt, now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            if (renderer.currentPose === 'idle' || renderer.currentPose.startsWith('idle_')) {
+              renderer.setPose(IDLE_FRAMES[Math.floor(now / 380) % IDLE_FRAMES.length]);
+            }
+          }
+        }
       });
 
       this.registerAnimation({
@@ -192,17 +201,19 @@
         }
       });
 
+      const SNORT_FRAMES = ['snort_00', 'snort_01', 'snort_02', 'snort_03', 'snort_04', 'snort_05'];
+
       this.registerAnimation({
         id: 'smoke-snort',
         label: 'Smoke Snort',
         channel: 'action',
         cssClass: null,
         targets: ['dragon-sprite-rig'],
-        durationMs: 1200,
+        durationMs: 1080,
         loop: false,
-        onFrame: (_dt, _now, renderer) => {
+        onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose('snort');
+            renderer.setPose(SNORT_FRAMES[Math.floor(now / 180) % SNORT_FRAMES.length]);
           }
         }
       });

@@ -4,7 +4,19 @@
   const ns = (root.DragonCompanion = root.DragonCompanion || {});
 
   const DEFAULT_POSES = {
-    idle: 'src/assets/sprites/tairn_idle.png',
+    idle: 'src/assets/sprites/idle/tairn_idle_00.png',
+    idle_00: 'src/assets/sprites/idle/tairn_idle_00.png',
+    idle_01: 'src/assets/sprites/idle/tairn_idle_01.png',
+    idle_02: 'src/assets/sprites/idle/tairn_idle_02.png',
+    idle_03: 'src/assets/sprites/idle/tairn_idle_03.png',
+    idle_04: 'src/assets/sprites/idle/tairn_idle_04.png',
+    idle_05: 'src/assets/sprites/idle/tairn_idle_05.png',
+    snort_00: 'src/assets/sprites/snort/tairn_snort_00.png',
+    snort_01: 'src/assets/sprites/snort/tairn_snort_01.png',
+    snort_02: 'src/assets/sprites/snort/tairn_snort_02.png',
+    snort_03: 'src/assets/sprites/snort/tairn_snort_03.png',
+    snort_04: 'src/assets/sprites/snort/tairn_snort_04.png',
+    snort_05: 'src/assets/sprites/snort/tairn_snort_05.png',
     walk_00: 'src/assets/sprites/walk/tairn_walk_00.png',
     walk_01: 'src/assets/sprites/walk/tairn_walk_01.png',
     walk_02: 'src/assets/sprites/walk/tairn_walk_02.png',

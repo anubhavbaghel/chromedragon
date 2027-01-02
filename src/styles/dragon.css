@@ -61,7 +61,7 @@
   transform: scaleX(-1);
 }
 
-.dc-sprite-rig:not([data-pose="idle"]) .dc-sprite-eyelid {
+.dc-sprite-rig:not([data-pose^="idle"]) .dc-sprite-eyelid {
   display: none;
 }
 
@@ -90,7 +90,7 @@
 }
 
 .dc-anim-breathe .dc-sprite-img {
-  animation: dc-sprite-breathe 3.6s ease-in-out infinite;
+  animation: none;
 }
 
 .dc-anim-blink .dc-sprite-eyelid {
