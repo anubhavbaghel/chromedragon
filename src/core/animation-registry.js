@@ -144,14 +144,29 @@
         id: 'fly-cycle',
         label: 'Fly Cycle',
         channel: 'locomotion',
-        cssClass: 'dc-anim-wing-flap',
+        cssClass: null,
         targets: ['dragon-sprite-rig'],
         durationMs: 600,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
             const frames = ['fly_up', 'fly_mid', 'fly_down', 'fly_mid'];
-            renderer.setPose(frames[Math.floor(now / 150) % frames.length]);
+            renderer.setPose(frames[Math.floor(now / 145) % frames.length]);
+          }
+        }
+      });
+
+      this.registerAnimation({
+        id: 'soar-glide',
+        label: 'Soar Glide',
+        channel: 'locomotion',
+        cssClass: null,
+        targets: ['dragon-sprite-rig'],
+        durationMs: 1200,
+        loop: true,
+        onFrame: (_dt, _now, renderer) => {
+          if (typeof renderer.setPose === 'function') {
+            renderer.setPose('fly_mid');
           }
         }
       });

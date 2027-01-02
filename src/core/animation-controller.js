@@ -121,6 +121,9 @@
         !this._activeByChannel.has('action')
       ) {
         this.renderer.setPose('idle');
+        if (typeof this.renderer.setPitch === 'function') {
+          this.renderer.setPitch(0);
+        }
       }
 
       return true;

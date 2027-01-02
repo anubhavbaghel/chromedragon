@@ -176,23 +176,30 @@
         return;
       }
 
-      if (nextState === 'fly') {
+      if (nextState === 'fly' || nextState === 'soar' || nextState === 'cruise') {
         this._clearAmbientTimers();
-        this._adjustEnergy(-18);
+        this._adjustEnergy(-16);
         this.animationController.stopChannel('action');
-        this.animationController.play('fly-cycle');
+        this.animationController.play(nextState === 'soar' ? 'soar-glide' : 'fly-cycle');
         if (this.movementEngine) {
           const vw = root.innerWidth || 1280;
           const vh = root.innerHeight || 720;
-          const targetX = Math.random() * Math.max(200, vw - 280) + 20;
-          const targetY = Math.random() * Math.max(120, vh * 0.45) + 24;
-          this.movementEngine.flyTo(targetX, targetY, () => {
-            if (this._running && this.state === 'fly') {
-              this.movementEngine.land(() => {
+          const climbX = Math.max(40, Math.min(vw - 260, this.movementEngine.x - (120 + Math.random() * 180)));
+          const climbY = Math.max(24, vh * (0.14 + Math.random() * 0.22));
+          const cruiseX = Math.random() * Math.max(220, vw - 280) + 20;
+          const cruiseY = Math.max(24, vh * (0.18 + Math.random() * 0.28));
+
+          // Multi-phase sequence: Power Climb -> Soar/Cruise -> Dive-Swoop back to Cliff!
+          this.movementEngine.flyTo(climbX, climbY, () => {
+            if (!this._running || (this.state !== 'fly' && this.state !== 'soar' && this.state !== 'cruise')) return;
+            const midStyle = nextState === 'soar' ? 'soar' : 'cruise';
+            this.movementEngine.flyTo(cruiseX, cruiseY, () => {
+              if (!this._running || (this.state !== 'fly' && this.state !== 'soar' && this.state !== 'cruise')) return;
+              this.movementEngine.returnToCliff(() => {
                 if (this._running) this.setState('idle');
               });
-            }
-          });
+            }, { style: midStyle });
+          }, { style: 'climb' });
         }
         return;
       }

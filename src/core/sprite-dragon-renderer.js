@@ -198,6 +198,12 @@
       }
     }
 
+    setPitch(degrees = 0) {
+      if (!this.rigEl) return;
+      const clamped = Math.max(-25, Math.min(25, Number(degrees) || 0));
+      this.rigEl.style.setProperty('--dc-pitch', `${clamped.toFixed(1)}deg`);
+    }
+
     getStageDimensions() {
       if (!this.stageEl) {
         return { width: this.baseWidth * this.scale, height: 160 * this.scale };

@@ -180,6 +180,10 @@
       scheduler.setState('fly');
       refreshStatus();
     });
+    document.getElementById('btn-state-soar').addEventListener('click', () => {
+      scheduler.setState('soar');
+      refreshStatus();
+    });
     document.getElementById('btn-state-sleep').addEventListener('click', () => {
       scheduler.setState('sleep');
       refreshStatus();

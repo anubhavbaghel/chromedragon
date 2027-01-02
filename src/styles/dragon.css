@@ -70,9 +70,10 @@
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
-  transform-origin: bottom center;
+  transform-origin: center center;
   will-change: transform;
   cursor: grab;
+  transition: transform 140ms ease-out;
 }
 
 .dc-sprite-rig:active {
@@ -80,7 +81,11 @@
 }
 
 .dc-sprite-rig.dc-facing-left {
-  transform: scaleX(-1);
+  transform: scaleX(-1) rotate(var(--dc-pitch, 0deg));
+}
+
+.dc-sprite-rig:not(.dc-facing-left) {
+  transform: rotate(var(--dc-pitch, 0deg));
 }
 
 .dc-sprite-rig:not([data-pose^="idle"]) .dc-sprite-eyelid {

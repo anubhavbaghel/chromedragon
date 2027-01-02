@@ -5,7 +5,8 @@
 
   /**
    * MovementEngine handles smooth requestAnimationFrame locomotion across the
-   * viewport: patrolling walk along the bottom edge, airborne flight & landing,
+   * viewport: parabolic Jump & Land, multi-style curved Dragon Flight
+   * (power climb, soar glide, flap-and-glide cruise, dive-swoop & air-brake land),
    * drag-and-drop positioning, and viewport resize clamping.
    */
   class MovementEngine {
@@ -14,19 +15,28 @@
       this.animationController = animationController;
 
       this.mode = 'idle'; // 'idle' | 'walk' | 'leap' | 'fly' | 'land' | 'drag'
+      this.flightStyle = 'cruise'; // 'climb' | 'soar' | 'cruise' | 'dive'
       this.x = 0;
       this.y = 0;
       this.targetX = 0;
       this.targetY = 0;
-      this.walkSpeed = 68; // px/sec
-      this.flySpeed = 165; // px/sec
-      this.landSpeed = 150; // px/sec
+      this.walkSpeed = 68;
+      this.landSpeed = 165;
 
+      // Parabolic leap state
       this._leapStartX = 0;
       this._leapStartY = 0;
       this._leapElapsed = 0;
       this._leapDuration = 0.95;
       this._leapArcHeight = 120;
+
+      // Curved Bezier flight state
+      this._flyStartX = 0;
+      this._flyStartY = 0;
+      this._flyCtrlX = 0;
+      this._flyCtrlY = 0;
+      this._flyElapsed = 0;
+      this._flyDuration = 2.2;
 
       this._unsubscribe = null;
       this._onResize = () => this.clampToViewport();
@@ -69,8 +79,9 @@
         typeof this.renderer.getCliffPerchLift === 'function'
           ? this.renderer.getCliffPerchLift()
           : 0;
-      const groundY = Math.max(minY, vh - dims.height - 12 - cliffLift);
-      return { minX, maxX, minY, groundY, vw, vh };
+      const groundY = Math.max(minY, vh - dims.height - cliffLift);
+      const homeX = Math.max(minX, vw - dims.width - 24);
+      return { minX, maxX, minY, groundY, homeX, vw, vh };
     }
 
     walkTo(targetX, onArrive = null) {
@@ -79,6 +90,7 @@
       this.targetY = b.groundY;
       this.mode = 'walk';
       this._onArriveCallback = onArrive;
+      this._setPitch(0);
       this._updateFacing(this.targetX - this.x);
     }
 
@@ -94,13 +106,47 @@
       this._leapArcHeight = Math.max(75, Math.min(170, 60 + dist * 0.18));
       this.mode = 'leap';
       this._onArriveCallback = onArrive;
+      this._setPitch(0);
       this._updateFacing(this.targetX - this.x);
     }
 
-    flyTo(targetX, targetY, onArrive = null) {
+    /**
+     * Curved Bezier flight with dynamic pitch & flap-glide rhythm.
+     * style: 'climb' | 'soar' | 'cruise' | 'dive'
+     */
+    flyTo(targetX, targetY, onArrive = null, options = {}) {
       const b = this._getBounds();
       this.targetX = Math.max(b.minX, Math.min(b.maxX, targetX));
       this.targetY = Math.max(b.minY, Math.min(b.groundY, targetY));
+      this.flightStyle = options.style || 'cruise';
+
+      this._flyStartX = this.x;
+      this._flyStartY = this.y;
+      this._flyElapsed = 0;
+
+      const midX = (this.x + this.targetX) * 0.5;
+      const midY = (this.y + this.targetY) * 0.5;
+      const dist = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+
+      if (this.flightStyle === 'climb') {
+        this._flyCtrlX = this.x + (this.targetX - this.x) * 0.25;
+        this._flyCtrlY = Math.max(b.minY, this.targetY - 25);
+        this._flyDuration = Math.max(1.1, Math.min(2.2, dist / 190));
+      } else if (this.flightStyle === 'soar') {
+        this._flyCtrlX = midX;
+        this._flyCtrlY = Math.max(b.minY, midY - 70);
+        this._flyDuration = Math.max(1.8, Math.min(3.4, dist / 145));
+      } else if (this.flightStyle === 'dive') {
+        this._flyCtrlX = this.x + (this.targetX - this.x) * 0.72;
+        this._flyCtrlY = Math.min(b.groundY, this.y + (this.targetY - this.y) * 0.2);
+        this._flyDuration = Math.max(0.85, Math.min(1.6, dist / 280));
+      } else {
+        // 'cruise' flap-and-glide arc
+        this._flyCtrlX = midX;
+        this._flyCtrlY = Math.max(b.minY, midY - (45 + Math.random() * 55));
+        this._flyDuration = Math.max(1.5, Math.min(3.0, dist / 165));
+      }
+
       this.mode = 'fly';
       this._onArriveCallback = onArrive;
       this._updateFacing(this.targetX - this.x);
@@ -112,19 +158,35 @@
       this.targetY = b.groundY;
       this.mode = 'land';
       this._onArriveCallback = onArrive;
+      this._setPitch(-8);
       if (typeof this.renderer.setPose === 'function') {
         this.renderer.setPose('land');
       }
     }
 
+    returnToCliff(onArrive = null) {
+      const b = this._getBounds();
+      this.flyTo(
+        b.homeX,
+        b.groundY,
+        () => {
+          this._setPitch(0);
+          if (typeof onArrive === 'function') onArrive();
+        },
+        { style: 'dive' }
+      );
+    }
+
     stopMoving() {
       this.mode = 'idle';
       this._onArriveCallback = null;
+      this._setPitch(0);
     }
 
     startDrag() {
       this.mode = 'drag';
       this._onArriveCallback = null;
+      this._setPitch(0);
     }
 
     setDragPosition(x, y) {
@@ -137,7 +199,7 @@
     clampToViewport() {
       const b = this._getBounds();
       this.x = Math.max(b.minX, Math.min(b.maxX, this.x));
-      if (this.mode === 'idle' || this.mode === 'walk') {
+      if (this.mode === 'idle' || this.mode === 'walk' || this.mode === 'leap') {
         this.y = b.groundY;
       } else {
         this.y = Math.max(b.minY, Math.min(b.groundY, this.y));
@@ -148,6 +210,12 @@
     _updateFacing(dx) {
       if (Math.abs(dx) > 2 && typeof this.renderer.setFacing === 'function') {
         this.renderer.setFacing(dx < 0 ? 'left' : 'right');
+      }
+    }
+
+    _setPitch(deg) {
+      if (typeof this.renderer.setPitch === 'function') {
+        this.renderer.setPitch(deg);
       }
     }
 
@@ -183,34 +251,104 @@
         if (typeof this.renderer.setPose === 'function') {
           this.renderer.setPose(t < 0.55 ? 'jump' : 'land');
         }
+        this._setPitch(t < 0.5 ? -8 : 5);
 
         this._applyPosition();
         if (t >= 1) {
           this.x = this.targetX;
           this.y = b.groundY;
+          this._setPitch(0);
           this._applyPosition();
           this._finishMotion();
         }
         return;
       }
 
-      if (this.mode === 'fly' || this.mode === 'land') {
+      if (this.mode === 'fly') {
+        this._flyElapsed += dt;
+        const rawT = Math.min(1, this._flyElapsed / this._flyDuration);
+        // Easing: dive accelerates; climb/soar/cruise use smooth sine ease
+        const t =
+          this.flightStyle === 'dive'
+            ? rawT * rawT
+            : 0.5 - Math.cos(Math.PI * rawT) * 0.5;
+
+        const prevX = this.x;
+        const prevY = this.y;
+        const omt = 1 - t;
+        this.x =
+          omt * omt * this._flyStartX +
+          2 * omt * t * this._flyCtrlX +
+          t * t * this.targetX;
+        this.y =
+          omt * omt * this._flyStartY +
+          2 * omt * t * this._flyCtrlY +
+          t * t * this.targetY;
+
+        const vx = this.x - prevX;
+        const vy = this.y - prevY;
+        this._updateFacing(vx);
+
+        // Dynamic aerodynamic pitch & wingbeat-vs-glide rhythm
+        if (this.flightStyle === 'soar') {
+          this._setPitch(Math.max(-8, Math.min(10, vy * 1.4)));
+          if (typeof this.renderer.setPose === 'function') {
+            this.renderer.setPose('fly_mid');
+          }
+        } else if (this.flightStyle === 'dive') {
+          if (rawT > 0.72) {
+            this._setPitch(-9);
+            if (typeof this.renderer.setPose === 'function') {
+              this.renderer.setPose('land');
+            }
+          } else {
+            this._setPitch(15);
+            if (typeof this.renderer.setPose === 'function') {
+              this.renderer.setPose('fly_down');
+            }
+          }
+        } else {
+          // 'climb' or 'cruise': alternating wingbeats and brief glides
+          const pitch = this.flightStyle === 'climb' ? -12 : Math.max(-10, Math.min(10, vy * 1.5));
+          this._setPitch(pitch);
+          if (typeof this.renderer.setPose === 'function') {
+            const cycle = (now % 1900) / 1900;
+            if (this.flightStyle === 'cruise' && cycle > 0.62) {
+              this.renderer.setPose('fly_mid'); // Brief glide hold
+            } else {
+              const frames = ['fly_up', 'fly_mid', 'fly_down', 'fly_mid'];
+              this.renderer.setPose(frames[Math.floor(now / 135) % frames.length]);
+            }
+          }
+        }
+
+        this._applyPosition();
+        if (rawT >= 1) {
+          this.x = this.targetX;
+          this.y = this.targetY;
+          this._setPitch(0);
+          this._applyPosition();
+          this._finishMotion();
+        }
+        return;
+      }
+
+      if (this.mode === 'land') {
         const dx = this.targetX - this.x;
         const dy = this.targetY - this.y;
         const dist = Math.hypot(dx, dy);
-        const speed = this.mode === 'land' ? this.landSpeed : this.flySpeed;
-        const step = speed * dt;
+        const step = this.landSpeed * dt;
+        this._setPitch(-8);
 
         if (dist <= step) {
           this.x = this.targetX;
           this.y = this.targetY;
+          this._setPitch(0);
           this._applyPosition();
           this._finishMotion();
         } else {
           this.x += (dx / dist) * step;
-          const glideBob = this.mode === 'fly' ? Math.sin(now / 260) * 0.45 : 0;
-          this.y += (dy / dist) * step + glideBob;
-          this._updateFacing(dx);
+          this.y += (dy / dist) * step;
           this._applyPosition();
         }
       }
@@ -220,6 +358,7 @@
       const cb = this._onArriveCallback;
       this.mode = 'idle';
       this._onArriveCallback = null;
+      this._setPitch(0);
       if (typeof cb === 'function') {
         cb();
       }
