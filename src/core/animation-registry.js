@@ -116,11 +116,12 @@
         channel: 'locomotion',
         cssClass: 'dc-anim-walk',
         targets: ['dragon-sprite-rig'],
-        durationMs: 420,
+        durationMs: 720,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose(Math.floor(now / 260) % 2 === 0 ? 'walk' : 'idle');
+            const frames = ['idle', 'walk', 'idle', 'walk_2'];
+            renderer.setPose(frames[Math.floor(now / 180) % frames.length]);
           }
         }
       });
@@ -131,11 +132,12 @@
         channel: 'locomotion',
         cssClass: 'dc-anim-wing-flap',
         targets: ['dragon-sprite-rig'],
-        durationMs: 560,
+        durationMs: 600,
         loop: true,
         onFrame: (_dt, now, renderer) => {
           if (typeof renderer.setPose === 'function') {
-            renderer.setPose(Math.floor(now / 240) % 2 === 0 ? 'fly_up' : 'fly_down');
+            const frames = ['fly_up', 'fly_mid', 'fly_down', 'fly_mid'];
+            renderer.setPose(frames[Math.floor(now / 150) % frames.length]);
           }
         }
       });

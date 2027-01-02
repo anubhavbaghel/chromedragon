@@ -6,7 +6,9 @@
   const DEFAULT_POSES = {
     idle: 'src/assets/sprites/tairn_idle.png',
     walk: 'src/assets/sprites/tairn_walk.png',
+    walk_2: 'src/assets/sprites/tairn_walk_2.png',
     fly_up: 'src/assets/sprites/tairn_fly_up.png',
+    fly_mid: 'src/assets/sprites/tairn_fly_mid.png',
     fly_down: 'src/assets/sprites/tairn_fly_down.png',
     sleep: 'src/assets/sprites/tairn_sleep.png',
     roar: 'src/assets/sprites/tairn_roar.png'
