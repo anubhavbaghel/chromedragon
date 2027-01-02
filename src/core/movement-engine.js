@@ -217,8 +217,8 @@
       this._applyPosition();
     }
 
-    _updateFacing(dx) {
-      if (Math.abs(dx) > 2 && typeof this.renderer.setFacing === 'function') {
+    _updateFacing(dx, threshold = 2) {
+      if (Math.abs(dx) > threshold && typeof this.renderer.setFacing === 'function') {
         this.renderer.setFacing(dx < 0 ? 'left' : 'right');
       }
     }
@@ -300,7 +300,7 @@
 
         const vx = this.x - prevX;
         const vy = this.y - prevY;
-        this._updateFacing(vx);
+        this._updateFacing(vx, 0.25);
 
         // Dynamic aerodynamic pitch & 16-frame wingbeat/dive choreography
         if (this.flightStyle === 'soar') {

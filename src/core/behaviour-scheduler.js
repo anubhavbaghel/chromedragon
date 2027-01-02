@@ -120,6 +120,7 @@
 
     setState(nextState) {
       this._clearStateTimer();
+      this._running = true;
       this.state = nextState;
       this._lastUsedAt.set(nextState, Date.now());
       if (nextState !== 'idle') {
