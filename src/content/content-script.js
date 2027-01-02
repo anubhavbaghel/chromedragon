@@ -24,8 +24,8 @@
 
       const registry = new ns.AnimationRegistry();
       const animationController = new ns.AnimationController(renderer, registry);
-      const movementEngine = new ns.MovementEngine(renderer, animationController);
       const terrainEngine = new ns.TerrainEngine(renderer, animationController);
+      const movementEngine = new ns.MovementEngine(renderer, animationController, terrainEngine);
       const behaviourScheduler = new ns.BehaviourScheduler(
         animationController,
         movementEngine,

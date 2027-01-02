@@ -59,7 +59,7 @@
         (this.basePath
           ? this.basePath + 'src/assets/sprites/props/stone_cliff.png'
           : this._resolveAssetUrl('src/assets/sprites/props/stone_cliff.png'));
-      this.showCliff = options.showCliff !== false;
+      this.showCliff = options.showCliff === true; // Unified into TerrainEngine by default
       this.baseWidth = options.baseWidth || 220;
       this.scale = options.scale || 1;
 
@@ -227,10 +227,13 @@
     }
 
     getCliffPerchLift() {
-      if (!this.showCliff || !this.cliffEl) return 0;
-      const cw = parseFloat(this.cliffEl.style.getPropertyValue('--dc-cliff-width')) || 220;
-      const ch = cw * (260 / 380);
-      // Distance from bottom of viewport up to the elevated cliff plateau (~88% of cliff height)
+      if (!this.cliffEl) return 0;
+      const vw = root.innerWidth || 1280;
+      const responsiveFactor = vw < 640 ? 0.72 : vw < 1024 ? 0.88 : 1;
+      const dragonW = Math.round(this.baseWidth * responsiveFactor * this.scale);
+      const cw = Math.round(dragonW * 1.15);
+      const ch = Math.round(cw * (260 / 380));
+      // Matches TerrainEngine's unified cliff plateau height
       return Math.round(ch * 0.88);
     }
 

@@ -10,9 +10,10 @@
    * drag-and-drop positioning, and viewport resize clamping.
    */
   class MovementEngine {
-    constructor(renderer, animationController) {
+    constructor(renderer, animationController, terrainEngine = null) {
       this.renderer = renderer;
       this.animationController = animationController;
+      this.terrainEngine = terrainEngine;
 
       this.mode = 'idle'; // 'idle' | 'walk' | 'leap' | 'fly' | 'land' | 'drag'
       this.flightStyle = 'cruise'; // 'climb' | 'soar' | 'cruise' | 'dive'
@@ -81,7 +82,17 @@
           : 0;
       const groundY = Math.max(minY, vh - dims.height - cliffLift);
       const homeX = Math.max(minX, vw - dims.width - 24);
-      return { minX, maxX, minY, groundY, homeX, vw, vh };
+      return { minX, maxX, minY, groundY, homeX, dims, vw, vh };
+    }
+
+    getGroundYAt(x) {
+      const b = this._getBounds();
+      if (this.terrainEngine && typeof this.terrainEngine.getGroundHeightAt === 'function') {
+        const centerX = x + b.dims.width * 0.5;
+        const h = this.terrainEngine.getGroundHeightAt(centerX);
+        return Math.max(b.minY, b.vh - b.dims.height * 0.94 - h);
+      }
+      return b.groundY;
     }
 
     walkTo(targetX, onArrive = null) {
@@ -97,9 +108,9 @@
     jumpTo(targetX, onArrive = null) {
       const b = this._getBounds();
       this.targetX = Math.max(b.minX, Math.min(b.maxX, targetX));
-      this.targetY = b.groundY;
+      this.targetY = this.getGroundYAt(this.targetX);
       this._leapStartX = this.x;
-      this._leapStartY = b.groundY;
+      this._leapStartY = this.y;
       this._leapElapsed = 0;
       const dist = Math.abs(this.targetX - this.x);
       this._leapDuration = Math.max(0.75, Math.min(1.35, 0.65 + dist / 550));
@@ -226,15 +237,17 @@
 
       const b = this._getBounds();
       if (this.mode === 'walk') {
-        this.y = b.groundY;
+        this.y = this.getGroundYAt(this.x);
         const dx = this.targetX - this.x;
         const step = this.walkSpeed * dt;
         if (Math.abs(dx) <= step) {
           this.x = this.targetX;
+          this.y = this.getGroundYAt(this.x);
           this._applyPosition();
           this._finishMotion();
         } else {
           this.x += Math.sign(dx) * step;
+          this.y = this.getGroundYAt(this.x);
           this._updateFacing(dx);
           this._applyPosition();
         }
@@ -245,8 +258,9 @@
         this._leapElapsed += dt;
         const t = Math.min(1, this._leapElapsed / this._leapDuration);
         this.x = this._leapStartX + (this.targetX - this._leapStartX) * t;
+        const baseY = this._leapStartY + (this.targetY - this._leapStartY) * t;
         const arc = 4 * this._leapArcHeight * t * (1 - t);
-        this.y = Math.max(b.minY, b.groundY - arc);
+        this.y = Math.max(b.minY, baseY - arc);
 
         if (typeof this.renderer.setPose === 'function') {
           this.renderer.setPose(t < 0.55 ? 'jump' : 'land');
@@ -256,7 +270,7 @@
         this._applyPosition();
         if (t >= 1) {
           this.x = this.targetX;
-          this.y = b.groundY;
+          this.y = this.targetY;
           this._setPitch(0);
           this._applyPosition();
           this._finishMotion();

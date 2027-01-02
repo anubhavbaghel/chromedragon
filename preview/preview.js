@@ -38,8 +38,8 @@
 
     const registry = new AnimationRegistry();
     let controller = new AnimationController(renderer, registry);
-    let movement = new MovementEngine(renderer, controller);
     let terrain = new TerrainEngine(renderer, controller);
+    let movement = new MovementEngine(renderer, controller, terrain);
     let scheduler = new BehaviourScheduler(controller, movement, terrain);
     let interaction = new InteractionController(renderer, controller, movement, scheduler);
 
@@ -64,8 +64,8 @@
       renderer = createRenderer();
       await renderer.mount();
       controller = new AnimationController(renderer, registry);
-      movement = new MovementEngine(renderer, controller);
       terrain = new TerrainEngine(renderer, controller);
+      movement = new MovementEngine(renderer, controller, terrain);
       scheduler = new BehaviourScheduler(controller, movement, terrain);
       interaction = new InteractionController(renderer, controller, movement, scheduler);
       terrain.mount();
